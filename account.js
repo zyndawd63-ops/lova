@@ -1,5 +1,4 @@
 import { createClient } from "./vendor/supabase.js";
-import { syncProjectsBidirectional } from "./cloud-sync.mjs";
 import { verifyApiSession } from "./api-client.mjs";
 import { getStorageProviderStatus, beginStorageOAuth, testStorageProvider, listConnectedStorageFiles, uploadConnectedStorageFile, downloadConnectedStorageFile } from "./api-client.mjs";
 
@@ -266,11 +265,12 @@ async function refreshSession(session) {
     }
     await LOVAStorage.init();
     const projects = await LOVAStorage.getProjects();
-    $("localCount").textContent = "وجدنا " + projects.length + " مشروعاً محفوظاً على هذا الجهاز. بعد تسجيل الدخول، تُزامن تعديلات مساحة العمل تلقائياً؛ ويمكنك بدء مقارنة شاملة الآن من الزر أدناه.";
-    if (serverSessionVerified) { status("تم تسجيل الدخول والتحقق من هوية الحساب عبر خادم LOVA."); await refreshCloudStorage(session); }
-    else status("جلسة الحساب موجودة، لكن تحقق الخادم لم يكتمل؛ لن تبدأ المزامنة قبل نجاح التحقق.");
+    $("localCount").textContent = "لديك " + projects.length + " مشروعاً محفوظاً محلياً على هذا الجهاز. لا تتم مزامنة المشاريع أو رفعها إلى خوادم LOVA؛ صدّر المشروع لنقله إلى جهاز آخر.";
+    if (serverSessionVerified) status("تم تسجيل الدخول والتحقق من هوية الحساب عبر خادم LOVA. المشاريع تبقى محلية على جهازك.");
+    else status("جلسة الحساب موجودة، لكن تحقق الخادم لم يكتمل.");
     if(serverSessionVerified){const next=new URLSearchParams(location.search).get("next");if(next){try{const target=new URL(next,location.origin);if(target.origin===location.origin&&target.pathname.startsWith("/"))location.replace(target.href);}catch{}}}
   } else {
+    const localCount = $("localCount"); if(localCount) localCount.textContent = "تُحفظ المشاريع محلياً على هذا الجهاز دون تسجيل دخول أو مزامنة سحابية.";
     status("أدخل بريدك وكلمة المرور لتسجيل الدخول أو إنشاء حساب جديد.");
   }
 }
@@ -298,56 +298,6 @@ async function authAction(mode) {
   }
 }
 
-async function syncLocalProjects() {
-  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-  if (sessionError) throw sessionError;
-  const user = sessionData.session?.user;
-  if (!user) { status("سجّل الدخول أولاً."); return; }
-  try {
-    const verified = await verifyApiSession(sessionData.session.access_token);
-    if (verified?.user?.id !== user.id) throw new Error("تعذر مطابقة هوية الحساب.");
-    serverSessionVerified = true;
-  } catch (error) {
-    serverSessionVerified = false;
-    status("أوقفنا المزامنة لأن خادم LOVA لم يتحقق من جلسة الحساب: " + (error.message || "فشل التحقق"));
-    return;
-  }
-  await LOVAStorage.init();
-  const projects = await LOVAStorage.getProjects();
-  const { error: accountError } = await supabase.rpc("ensure_my_storage_account");
-  if (accountError) { status("تعذر تهيئة مساحة الحساب: " + accountError.message); return; }
-  let maxProjects = 2;
-  try {
-    const overview = await getAccountOverview(sessionData.session.access_token);
-    maxProjects = Number(overview.max_projects ?? 2);
-  } catch (error) {
-    status("تعذر قراءة حد المشاريع من الخادم؛ أوقفنا المزامنة حتى لا نتجاوز حد الخطة: " + (error.message || "خطأ اتصال"));
-    return;
-  }
-  if (!confirm("ستتم مقارنة مشاريع هذا الجهاز بمشاريع حسابك السحابية، ورفع التغييرات المحلية وتنزيل التغييرات السحابية. لن تُحذف النسخ المحلية. عند وجود تعديلين متعارضين سيُترك المشروع دون استبدال. هل تتابع؟")) return;
-  $("syncProjects").disabled = true;
-  try {
-    status("جارٍ فحص المشاريع المحلية والسحابية…");
-    const summary = await syncProjectsBidirectional({
-      supabase, storage: LOVAStorage, userId: user.id, specialtySlugs, maxProjects,
-      onProgress: message => status(message)
-    });
-    const parts = [
-      "رُفع: " + summary.uploaded,
-      "نُزّل: " + summary.downloaded,
-      "دون تغيير: " + summary.unchanged,
-      "تعارضات تحتاج مراجعة: " + summary.conflicts,
-      "تجاوز بسبب حد الجهاز: " + summary.skipped,
-      "إخفاقات: " + summary.failed
-    ];
-    status("انتهت المزامنة. " + parts.join(" • "));
-    await refreshSession(sessionData.session);
-  } catch (error) {
-    status("تعذرت المزامنة: " + (error.message || "خطأ غير معروف") + ". النسخ المحلية لم تُحذف.");
-  } finally {
-    $("syncProjects").disabled = false;
-  }
-}
 
 $("resetPassword").addEventListener("click", requestPasswordReset);
 $("saveUserPreferences")?.addEventListener("click", saveUserPreferences);
@@ -356,7 +306,6 @@ $("saveRecoveryPassword").addEventListener("click", () => applyPasswordUpdate("r
 $("changePassword").addEventListener("click", () => applyPasswordUpdate("new"));
 $("signUp").addEventListener("click", () => authAction("signup"));
 $("authForm").addEventListener("submit", (event) => { event.preventDefault(); authAction("signin"); });
-$("syncProjects").addEventListener("click", syncLocalProjects);
 $("connectBox")?.addEventListener("click", () => connectCloudStorage("box"));
 $("connectDropbox")?.addEventListener("click", () => connectCloudStorage("dropbox"));
 $("testImagekit")?.addEventListener("click", () => runProviderTest("imagekit"));
