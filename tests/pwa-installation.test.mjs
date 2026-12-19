@@ -2,28 +2,33 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
-test("LOVA is installable as a standalone app with local project storage", async () => {
+
+test("LOVA remains installable as a standalone online app with local project storage", async () => {
   const manifest = JSON.parse(await read("manifest.webmanifest"));
   const html = await read("index.html");
   const pwa = await read("pwa.js");
   assert.equal(manifest.display, "standalone");
   assert.match(manifest.start_url, /index\.html/);
+  assert.match(manifest.description, /يتطلب اتصالاً دائماً بالإنترنت/);
   assert.match(html, /apple-mobile-web-app-capable/);
   assert.match(pwa, /beforeinstallprompt/);
-  assert.match(pwa, /navigator\.serviceWorker\.register/);
+  assert.doesNotMatch(pwa, /serviceWorker\.register/);
 });
-test("app shell caches pages and local-first modules but never caches remote API calls", async () => {
+
+test("app does not cache pages or assets for offline use and retires legacy workers", async () => {
   const sw = await read("sw.js");
-  assert.match(sw, /APP_SHELL/);
-  assert.match(sw, /local-projects\.mjs/);
-  assert.match(sw, /request\.mode==="navigate"/);
-  assert.match(sw, /url\.origin!==self\.location\.origin/);
-  assert.match(sw, /url\.pathname\.includes\("\/api\/"\)/);
-  assert.match(sw, /url\.pathname\.includes\("\/functions\/"\)/);
-});
-test("PWA status does not claim that cloud-only features work offline", async () => {
   const pwa = await read("pwa.js");
-  assert.match(pwa, /تبقى مشاريعك المحلية محفوظة/);
-  assert.match(pwa, /تحتاج اتصالاً بالإنترنت/);
-  assert.doesNotMatch(pwa, /تعمل جميع وظائف LOVA دون اتصال/);
+  assert.match(sw, /self\.registration\.unregister/);
+  assert.match(sw, /Intentionally no fetch handler/);
+  assert.doesNotMatch(sw, /APP_SHELL|addEventListener\("fetch"/);
+  assert.match(pwa, /getRegistrations\(\)/);
+  assert.match(pwa, /caches\.delete/);
+});
+
+test("PWA status clearly requires internet while projects remain device-local", async () => {
+  const pwa = await read("pwa.js");
+  assert.match(pwa, /تتطلب LOVA اتصالاً نشطاً بالإنترنت/);
+  assert.match(pwa, /لا يوجد وضع عمل دون اتصال/);
+  assert.match(pwa, /تُحفظ مشاريعك محلياً على جهازك/);
+  assert.doesNotMatch(pwa, /تبقى مشاريعك المحلية محفوظة؛ افتح الصفحات التي زرتها سابقاً/);
 });
