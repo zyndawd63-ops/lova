@@ -145,7 +145,7 @@ function header(title,desc){
  const copy=node("div",{class:"integrated-editor-header-copy"});
  copy.append(node("strong",{},title),node("p",{},desc));
  const actions=node("div",{class:"integrated-editor-header-actions","aria-label":"إجراءات مساحة العمل"});
- actions.append(btn("حفظ الآن",()=>{saveNow()}),btn("تصدير بيانات الأداة JSON",exportWorkspaceSnapshot));
+ actions.append(btn("تحديث المسودة",()=>{saveNow()}),btn("تصدير بيانات الأداة JSON",exportWorkspaceSnapshot));
  h.append(copy,actions);stage.append(h);
 }
 function saved(id){return currentProject?.specialtyWorkspace?.[id]||{}}
