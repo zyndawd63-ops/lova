@@ -19,7 +19,7 @@ test("one unified workspace shell exists and references its own assets", () => {
     assert.ok(html.includes('id="' + id + '"'), "missing workspace control " + id);
   }
   assert.doesNotMatch(html, /id="saveMethod"|assetUpload/);
-  assert.match(html, /التخزين السحابي/);
+  assert.match(html, /حفظ محلي/);
   assert.equal(existsSync(new URL("../studio-preview.html", import.meta.url)), false);
   assert.equal(existsSync(new URL("../studio-preview.js", import.meta.url)), false);
   assert.equal(existsSync(new URL("../studio-preview.css", import.meta.url)), false);
