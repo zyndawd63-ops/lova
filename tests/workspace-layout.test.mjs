@@ -22,8 +22,8 @@ test("workspace follows the approved three-zone professional layout", () => {
 
 test("workspace preserves editing and project recovery hooks", () => {
   const html=read("workspace.html"), js=read("workspace.js");
-  for(const id of ["save","export","newDoc","importSvg","exportJson","undo","redo","delete","gridToggle","zoomFit","activityToggle","specialty","program","switchProgram","mode","stroke","lineWidth"]) assert.ok(html.includes('id="'+id+'"'),"missing "+id);
-  for(const token of ["async function save()","function exportSvg()","async function exportProjectFile","function setupSpecialty(slug)","saveLocalProject(currentProject)","function recordActivity","buildDxf()","buildSvg()","buildPngBlob()"]) assert.ok(js.includes(token),"missing "+token);
+  for(const id of ["save","export","finishDialog","newDoc","importSvg","exportJson","undo","redo","delete","gridToggle","zoomFit","activityToggle","specialty","program","switchProgram","mode","stroke","lineWidth"]) assert.ok(html.includes('id="'+id+'"'),"missing "+id);
+  for(const token of ["async function finishProject(choice)","function exportSvg()","async function exportProjectFile","function setupSpecialty(slug)","saveLocalProject(currentProject)","function recordActivity","buildDxf()","buildSvg()","buildPngBlob()"]) assert.ok(js.includes(token),"missing "+token);
 });
 
 test("mobile workspace panels are controlled by accessible toolbar buttons", () => {
