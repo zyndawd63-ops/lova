@@ -12,7 +12,7 @@ test("LOVA requires an active internet connection and does not register offline 
   assert.doesNotMatch(source, /serviceWorker\.register/);
 });
 
-test("legacy service worker has no cache-first or offline fetch fallback", async () => {
+test("legacy service worker is retired and does not cache offline pages", async () => {
   const source = await readFile(new URL("../sw.js", import.meta.url), "utf8");
   assert.match(source, /self\.registration\.unregister/);
   assert.match(source, /Intentionally no fetch handler/);
@@ -27,17 +27,14 @@ test("online catalog client connects to Supabase and keeps no offline catalog fa
   assert.doesNotMatch(source, /FALLBACK_SPECIALTIES|offline-catalog/);
 });
 
-test("project creation, workspace editing, and project library use cloud storage as the source of truth", async () => {
+test("project creation, editing and library use local device storage while platform services stay online", async () => {
   const create = await readFile(new URL("../create.js", import.meta.url), "utf8");
   const workspace = await readFile(new URL("../workspace.js", import.meta.url), "utf8");
   const library = await readFile(new URL("../app.js", import.meta.url), "utf8");
-  assert.match(create, /saveCloudProject\(project\)/);
-  assert.match(create, /listCloudProjects\(\)/);
-  assert.doesNotMatch(create, /LOVAStorage\.saveProject/);
-  assert.match(workspace, /getCloudProject\(projectId\)/);
-  assert.match(workspace, /saveCloudProject\(currentProject\)/);
-  assert.doesNotMatch(workspace, /LOVAStorage\.saveProject/);
-  assert.match(library, /listCloudProjects\(\)/);
-  assert.match(library, /saveCloudProject\(/);
-  assert.doesNotMatch(library, /LOVAStorage\.getProjects/);
+  assert.match(create, /saveLocalProject\(project\)/);
+  assert.match(create, /عدد غير محدود/);
+  assert.match(workspace, /saveLocalProject\(currentProject\)/);
+  assert.match(workspace, /queueLocalSave/);
+  assert.match(library, /listLocalProjects\(\)/);
+  assert.doesNotMatch(create+workspace+library, /saveCloudProject|listCloudProjects|getCloudProject/);
 });
