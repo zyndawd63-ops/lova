@@ -1,6 +1,6 @@
 import { listSpecializations } from "./catalog-service.mjs";
 import { createLocalBackup, parseLocalBackup } from "./backup-utils.mjs";
-import { listLocalProjects, saveLocalProject } from "./local-projects.mjs";
+import { listLocalProjects, saveLocalProject, deleteLocalProject } from "./local-projects.mjs";
 
 let specialties=[];
 function downloadJson(filename, value) {
@@ -83,7 +83,8 @@ async function renderProjects({refresh=true}={}){
   const actions=document.createElement("div");actions.className="project-card-actions";
   const open=document.createElement("a");open.className="button button-primary";open.href="./workspace.html?id="+encodeURIComponent(project.id)+"&specialty="+encodeURIComponent(project.specialtySlug||"architecture");open.textContent="فتح مساحة العمل";
   const exportButton=document.createElement("button");exportButton.className="button button-outline";exportButton.type="button";exportButton.textContent="تصدير نسخة";exportButton.addEventListener("click",()=>downloadJson(backupFileName(project.name)+"-lova.json",createLocalBackup([project])));
-  actions.append(open,exportButton);card.append(top,title,description,actions);target.appendChild(card);
+  const deleteButton=document.createElement("button");deleteButton.className="button button-outline";deleteButton.type="button";deleteButton.textContent="حذف";deleteButton.addEventListener("click",async()=>{if(!confirm("هل تريد حذف هذا المشروع من هذا الجهاز؟ لا يمكن التراجع عن الحذف المحلي."))return;try{await deleteLocalProject(project.id);await renderProjects();}catch(error){alert("تعذر حذف المشروع: "+(error.message||"خطأ محلي"));}});
+  actions.append(open,exportButton,deleteButton);card.append(top,title,description,actions);target.appendChild(card);
  });
 }
 projectSearch?.addEventListener("input",()=>renderProjects({refresh:false}));
