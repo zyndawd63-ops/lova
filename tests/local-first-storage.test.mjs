@@ -11,7 +11,7 @@ test("new projects remain session-only until the user explicitly chooses to reta
   assert.doesNotMatch(create, /saveLocalProject|saveProject\(/);
   assert.ok(create.includes("workspace.html?id="));
   assert.ok(create.includes("lova.pendingProjectDraft"));
-  assert.match(create, /عدد غير محدود/);
+  assert.match(create, /لا تُحفظ مشاريعك تلقائياً/);
   assert.doesNotMatch(create, /FREE_PROJECT_LIMIT|max_projects|saveCloudProject/);
   assert.match(html, /storage\.js/);
   assert.match(storage, /indexedDB\.open/);
