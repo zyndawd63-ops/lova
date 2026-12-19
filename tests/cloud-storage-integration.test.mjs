@@ -16,7 +16,7 @@ const api = await read("supabase/functions/lova-api/index.ts");
 test("project creation keeps a temporary session draft and does not create a saved record", () => {
   assert.doesNotMatch(create, /saveLocalProject|saveProject\(/);
   assert.match(create, /lova\.pendingProjectDraft/);
-  assert.match(create, /عدد غير محدود/);
+  assert.match(create, /لا تُحفظ مشاريعك تلقائياً/);
   assert.doesNotMatch(create, /FREE_PROJECT_LIMIT|max_projects|saveCloudProject/);
 });
 
