@@ -13,20 +13,22 @@ const account = await read("account.js");
 const accountHtml = await read("account.html");
 const api = await read("supabase/functions/lova-api/index.ts");
 
-test("project creation stores drafts locally and has no account quota or cloud upload", () => {
-  assert.doesNotMatch(create, /saveLocalProject|saveProject\\(/);\n  assert.match(create, /lova\\.pendingProjectDraft/);
+test("project creation keeps a temporary session draft and does not create a saved record", () => {
+  assert.doesNotMatch(create, /saveLocalProject|saveProject\(/);
+  assert.match(create, /lova\.pendingProjectDraft/);
   assert.match(create, /عدد غير محدود/);
   assert.doesNotMatch(create, /FREE_PROJECT_LIMIT|max_projects|saveCloudProject/);
 });
 
-test("workspace autosaves edits to IndexedDB and never reads or writes cloud project records", () => {
-  assert.match(workspace, /queueLocalSave/);
-  assert.match(workspace, /saveLocalProject/);
-  assert.match(workspace, /getLocalProject/);
+test("workspace persists only after an explicit user choice and never uses cloud project records", () => {
+  assert.doesNotMatch(workspace, /queueLocalSave|saveLocalProject\(projectSnapshot/);
+  assert.match(workspace, /async function finishProject\(choice\)/);
+  assert.match(workspace, /saveLocalProject\(currentProject\)/);
+  assert.match(workspace, /getLocalProject\(projectId\)/);
   assert.doesNotMatch(workspace, /getCloudProject|saveCloudProject|cloud-projects\.mjs/);
 });
 
-test("project library reads local projects only and supports export, import, and local delete", () => {
+test("project library reads explicitly saved local projects and supports export, import, and local delete", () => {
   assert.match(app, /listLocalProjects/);
   assert.match(app, /deleteLocalProject/);
   assert.match(app, /تصدير نسخة/);
