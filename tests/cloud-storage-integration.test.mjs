@@ -14,7 +14,7 @@ const accountHtml = await read("account.html");
 const api = await read("supabase/functions/lova-api/index.ts");
 
 test("project creation stores drafts locally and has no account quota or cloud upload", () => {
-  assert.match(create, /saveLocalProject/);
+  assert.doesNotMatch(create, /saveLocalProject|saveProject\\(/);\n  assert.match(create, /lova\\.pendingProjectDraft/);
   assert.match(create, /عدد غير محدود/);
   assert.doesNotMatch(create, /FREE_PROJECT_LIMIT|max_projects|saveCloudProject/);
 });
