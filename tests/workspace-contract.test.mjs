@@ -19,7 +19,8 @@ test("one unified workspace shell exists and references its own assets", () => {
     assert.ok(html.includes('id="' + id + '"'), "missing workspace control " + id);
   }
   assert.doesNotMatch(html, /id="saveMethod"|assetUpload/);
-  assert.match(html, /حفظ محلي/);
+  assert.match(html, /الحفظ باختيارك/);
+  assert.match(html, /id="finishDialog"/);
   assert.equal(existsSync(new URL("../studio-preview.html", import.meta.url)), false);
   assert.equal(existsSync(new URL("../studio-preview.js", import.meta.url)), false);
   assert.equal(existsSync(new URL("../studio-preview.css", import.meta.url)), false);
@@ -40,7 +41,7 @@ test("specialty switching updates tools, modes, units and resources", () => {
 
 test("workspace provides specialty-specific export and explicit user-selected saving", () => {
   const js = read("workspace.js");
-  for (const token of ["async function save()", "saveLocalProject(currentProject)", "async function exportProjectFile", "FORMAT_PROFILES", "extension:\"dxf\"", "extension:\"svg\"", "extension:\"png\"", "buildDxf()", "buildSvg()", "buildPngBlob()", "future.push", "DOMParser", "queueLocalSave"]) {
+  for (const token of ["async function finishProject(choice)", "saveLocalProject(currentProject)", "async function exportProjectFile", "FORMAT_PROFILES", "extension:\\"dxf\\"", "extension:\\"svg\\"", "extension:\\"png\\"", "buildDxf()", "buildSvg()", "buildPngBlob()", "future.push", "DOMParser"]) {
     assert.ok(js.includes(token), "missing local editing capability: " + token);
   }
   assert.doesNotMatch(js, /saveCloudProject|getCloudProject/);
