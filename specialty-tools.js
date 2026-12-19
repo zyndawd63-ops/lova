@@ -2642,7 +2642,7 @@ function ensureProgramSwitcherStyles(){
 }
 async function exportSharedProjectPackage(){
  if(!currentProject){setStatus("لا يوجد مشروع نشط لتصديره.");return}
- try{if(!await saveNow())throw new Error("تعذر تجهيز مسودة محرر التخصص.");const pack=createLovaWorkspacePackage(currentProject,{activeEditorId});const safe=String(currentProject.name||"lova-project").trim().replace(/[^a-z0-9\u0600-\u06ff_-]+/gi,"-").slice(0,60)||"lova-project";download(safe+"-workspace.lova.json",JSON.stringify(pack,null,2),"application/json;charset=utf-8");setStatus("تم تصدير حزمة من مسودة المشروع الحالية؛ لم تُحفظ في مكتبة الجهاز.");}catch(error){setStatus("تعذر إنشاء حزمة المشروع: "+error.message)}
+ try{if(!await saveNow())throw new Error("تعذر تجهيز مسودة محرر التخصص.");const pack=createLovaWorkspacePackage(currentProject,{activeEditorId});const safe=String(currentProject.name||"lova-project").trim().replace(/[^a-z0-9\u0600-\u06ff_-]+/gi,"-").slice(0,60)||"lova-project";download(safe+"-workspace.lova.json",JSON.stringify(pack,null,2),"application/json;charset=utf-8");window.dispatchEvent(new CustomEvent("lova:project-exported"));setStatus("تم تصدير حزمة من مسودة المشروع الحالية؛ لم تُحفظ في مكتبة الجهاز.");}catch(error){setStatus("تعذر إنشاء حزمة المشروع: "+error.message)}
 }
 function importSharedProjectPackage(file){
  if(!currentProject||currentProject.previewOnly){setStatus("استيراد الحزمة يتطلب مشروعاً نشطاً، وليس معاينة مؤقتة.");return}
