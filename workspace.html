@@ -14,9 +14,21 @@
 <label class="program"><small>البرنامج</small><select id="program" aria-label="اختيار البرنامج"></select></label>
 <button id="switchProgram" type="button" class="button-soft">تبديل البيئة</button>
 </div>
-<div class="top-actions"><span id="saveState" class="save-state">غير محفوظ</span><button id="save" class="button-primary">حفظ بصيغة البرنامج</button><button id="export" class="button-soft">تصدير / حفظ باسم</button><span class="button-soft" aria-label="الحفظ المحلي">حفظ محلي</span><button id="activityToggle" type="button" class="icon-button" aria-label="النشاط والإشعارات" title="النشاط والإشعارات">◷</button></div>
+<div class="top-actions"><span id="saveState" class="save-state">غير محفوظ</span><button id="save" class="button-primary">إنهاء المشروع</button><button id="export" class="button-soft">تصدير / حفظ باسم</button><span class="button-soft" aria-label="الحفظ باختيار المستخدم">الحفظ باختيارك</span><button id="activityToggle" type="button" class="icon-button" aria-label="النشاط والإشعارات" title="النشاط والإشعارات">◷</button></div>
 </header>
 <section id="activityPanel" class="activity-panel" hidden aria-live="polite"><div class="activity-head"><strong>النشاط والإشعارات</strong><button id="activityClose" type="button">إغلاق</button></div><div id="activityList"></div><button id="clearActivity" type="button">مسح سجل النشاط المحلي</button></section>
+<dialog id="finishDialog" class="finish-dialog" aria-labelledby="finishDialogTitle">
+ <div class="finish-dialog-head"><span>LOVA / PROJECT FINISH</span><button type="button" class="finish-dialog-close" data-finish-choice="continue" aria-label="متابعة العمل دون حفظ">×</button></div>
+ <h2 id="finishDialogTitle">انتهيت من المشروع. كيف تريد الاحتفاظ به؟</h2>
+ <p>لن يُحفظ المشروع في مكتبتك أو يُصدّر إلى جهازك إلا بعد اختيارك. يمكنك أيضاً متابعة العمل دون حفظ.</p>
+ <div class="finish-choice-list">
+  <button type="button" class="finish-choice" data-finish-choice="device"><strong>حفظ على هذا الجهاز</strong><small>إضافة نسخة إلى مكتبة مشاريع LOVA المحلية على هذا الجهاز فقط.</small></button>
+  <button type="button" class="finish-choice" data-finish-choice="export"><strong>تصدير ملف</strong><small>تنزيل ملف المشروع بالصيغة المناسبة للتخصص، دون إضافته إلى المكتبة.</small></button>
+  <button type="button" class="finish-choice finish-choice-primary" data-finish-choice="both"><strong>الحفظ والتصدير معاً</strong><small>حفظ نسخة محلية وتنزيل ملف مستقل إلى جهازك.</small></button>
+  <button type="button" class="finish-choice finish-choice-quiet" data-finish-choice="continue"><strong>متابعة العمل دون حفظ</strong><small>إغلاق هذه النافذة وإبقاء المشروع مفتوحاً في مساحة العمل.</small></button>
+ </div>
+ <p class="finish-dialog-note">المشاريع غير المحفوظة تبقى في هذه الصفحة الحالية فقط. إذا أغلقت الصفحة أو غادرتها فقد تفقد التعديلات غير المحفوظة.</p>
+</dialog>
 <nav class="ribbon app-editor-ribbon" aria-label="شريط أوامر مساحة العمل"><div class="ribbon-group"><b>ملف</b><div class="ribbon-actions"><button id="newDoc">جديد</button><button id="importSvg">استيراد SVG</button><button id="exportJson">تصدير البيانات</button></div></div><div class="ribbon-group"><b>تحرير</b><div class="ribbon-actions"><button id="undo">تراجع</button><button id="redo">إعادة</button><button id="delete">حذف المحدد</button></div></div><div class="ribbon-group"><b>عرض</b><div class="ribbon-actions"><button id="gridToggle">الشبكة: تشغيل</button><button id="zoomFit">ملاءمة اللوحة</button></div></div><div class="ribbon-group"><b>إدراج</b><div class="ribbon-actions"><button data-add="rect">شكل</button><button data-add="text">نص</button><button data-add="line">خط</button></div></div><div class="ribbon-info"><span id="programTitle">مساحة العمل</span><small id="programMode">وضع التحرير</small></div></nav>
 <section class="lova-programs-hub" aria-label="برامج LOVA المتخصصة">
 <div class="lova-programs-intro"><div><span>LOVA / SPECIALTY PROGRAMS</span><h2>برامج التخصصات</h2><p>افتح محررات LOVA المدمجة المرتبطة بالتخصص. كل محرر يحفظ بياناته محلياً على جهازك دون الحاجة إلى حساب تخزين سحابي.</p></div><div class="lova-programs-controls">
