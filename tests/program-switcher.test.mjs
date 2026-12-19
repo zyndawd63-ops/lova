@@ -59,7 +59,7 @@ test("all native workbenches use one shared shell with save, export and program 
  const headerStart=source.indexOf("function header(title,desc)");
  const headerEnd=source.indexOf("\nfunction ",headerStart+12);
  const header=source.slice(headerStart,headerEnd);
- assert.match(header,/حفظ الآن/);
+ assert.match(header,/تحديث المسودة/);
  assert.match(header,/تصدير بيانات الأداة JSON/);
  assert.match(header,/exportWorkspaceSnapshot/);
  const chromeStart=source.indexOf("function enterProgramChrome(editor,target)");
@@ -67,7 +67,7 @@ test("all native workbenches use one shared shell with save, export and program 
  const chrome=source.slice(chromeStart,chromeEnd);
  assert.match(chrome,/lova-program-toolbar/);
  assert.match(chrome,/تبديل البرنامج داخل التخصص/);
- assert.match(chrome,/حفظ تلقائي داخل المشروع/);
+ assert.match(chrome,/مسودة مؤقتة — حفظها باختيارك/);
  assert.match(source,/function showSelected\(editorId\)[\s\S]*?enterProgramChrome\(editor,stage\)/);
  assert.match(source,/function saveNow\(\)/);
  assert.match(source,/function exportWorkspaceSnapshot\(\)/);
