@@ -113,6 +113,7 @@ async function buildPngBlob(){
  }finally{URL.revokeObjectURL(url)}
 }
 async function exportProjectFile({quiet=false}={}){
+ if(typeof window.LOVA_FLUSH_ACTIVE_EDITOR==="function"&&await window.LOVA_FLUSH_ACTIVE_EDITOR()===false)throw new Error("تعذر تجهيز تعديلات محرر التخصص قبل التصدير.");
  const currentProject=projectSnapshot(),profile=getProjectFormatProfile();
  let blob;
  if(profile.extension==="dxf")blob=new Blob([buildDxf()],{type:profile.mime});
@@ -133,6 +134,7 @@ async function finishProject(choice){
   $("saveState").textContent="المشروع ما زال مفتوحاً — لم يتم حفظه";
   return;
  }
+ if(typeof window.LOVA_FLUSH_ACTIVE_EDITOR==="function"&&await window.LOVA_FLUSH_ACTIVE_EDITOR()===false){$("saveState").textContent="تعذر تجهيز تعديلات محرر التخصص. أعد المحاولة.";return;}
  const currentProject=projectSnapshot();
  const outcomes=[];
  let failed=false;
