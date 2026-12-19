@@ -1,5 +1,13 @@
 const CACHE_VERSION="lova-app-v1";
-const APP_SHELL=["./","./index.html","./projects.html","./create.html","./workspace.html","./manifest.webmanifest","./storage.js","./local-projects.mjs","./app.js","./create.js","./workspace.js"];
+const APP_SHELL=[
+  "./","./index.html","./projects.html","./create.html","./workspace.html","./manifest.webmanifest",
+  "./storage.js","./local-projects.mjs","./app.js","./create.js","./workspace.js",
+  "./catalog-service.mjs","./backup-utils.mjs","./embedded-assistant.mjs","./workspace-assistant.mjs",
+  "./workspace-program-loader.mjs","./workspace-layout.mjs","./owner-preview-guard.js","./preferences.js",
+  "./workspace.css","./hybrid-professional-v2.css","./workspace-studio.css","./design-system.css",
+  "./styles.css","./create.css","./account-create-redesign.css","./lova-interface-system.css",
+  "./embedded-assistant.css","./brand-refresh.css","./site-redesign.css"
+];
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE_VERSION);
