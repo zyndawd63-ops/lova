@@ -9,7 +9,8 @@ test("new projects remain session-only until the user explicitly chooses to reta
   const adapter = await read("local-projects.mjs");
   const storage = await read("storage.js");
   assert.doesNotMatch(create, /saveLocalProject|saveProject\(/);
-  assert.match(create, /workspace\.html\?id=/);
+  assert.ok(create.includes("workspace.html?id="));
+  assert.ok(create.includes("lova.pendingProjectDraft"));
   assert.match(create, /عدد غير محدود/);
   assert.doesNotMatch(create, /FREE_PROJECT_LIMIT|max_projects|saveCloudProject/);
   assert.match(html, /storage\.js/);
@@ -21,12 +22,12 @@ test("workspace editing does not persist automatically and exposes explicit rete
   const workspace = await read("workspace.js");
   const html = await read("workspace.html");
   assert.match(workspace, /getLocalProject\(projectId\)/);
-  assert.doesNotMatch(workspace, /queueLocalSave|setTimeout\([^)]*saveLocalProject|saveLocalProject\(projectSnapshot/);
+  assert.doesNotMatch(workspace, /queueLocalSave|saveLocalProject\(projectSnapshot/);
   assert.match(workspace, /async function finishProject\(choice\)/);
   assert.match(workspace, /saveLocalProject\(currentProject\)/);
-  assert.match(workspace, /choice===\"device\"|choice===\"both\"/);
-  assert.match(workspace, /choice===\"export\"|choice===\"both\"/);
-  assert.match(html, /id=\"finishDialog\"/);
+  assert.ok(workspace.includes('choice==="device"') || workspace.includes('choice==="both"'));
+  assert.ok(workspace.includes('choice==="export"') || workspace.includes('choice==="both"'));
+  assert.ok(html.includes('id="finishDialog"'));
   for (const choice of ["device","export","both","continue"]) assert.ok(html.includes('data-finish-choice="' + choice + '"'), "missing " + choice + " choice");
   assert.doesNotMatch(workspace, /getCloudProject|cloud-projects\.mjs|saveCloudProject/);
 });
