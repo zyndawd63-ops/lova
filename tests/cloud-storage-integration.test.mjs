@@ -34,7 +34,8 @@ test("integrated specialty editors keep edits in memory and never auto-save or c
   assert.equal(specialtyTools.includes("window.LOVACloudSync?.schedule"), false);
   assert.ok(specialtyTools.includes("window.LOVA_FLUSH_ACTIVE_EDITOR=saveNow"));
   assert.ok(specialtyTools.includes("function commitEditorDraft"));
-  assert.ok(specialtyTools.includes("lova:project-dirty"));\n  assert.ok(workspace.includes("lova:project-dirty"));
+  assert.ok(specialtyTools.includes("lova:project-dirty"));
+  assert.ok(workspace.includes("lova:project-dirty"));
   assert.match(specialtyTools, /specialtyWorkspaceActive=editorId/);
 });
 test("project library reads explicitly saved local projects and supports export, import, and local delete", () => {
