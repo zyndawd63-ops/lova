@@ -3,31 +3,32 @@ import assert from "node:assert/strict";
 
 const read = path => fs.readFile(new URL("../" + path, import.meta.url), "utf8");
 const [
-  home, app, create, createJs, workspace, workspaceJs, sw, pwa,
-  ownerHtml, ownerGuard, ownerSettings, catalog, cloudProjects
+  home, app, create, createJs, workspace, workspaceJs, sw, pwa, manifest,
+  ownerHtml, ownerGuard, ownerSettings, catalog, localProjects, storage
 ] = await Promise.all([
   read("index.html"), read("app.js"), read("create.html"), read("create.js"),
   read("workspace.html"), read("workspace.js"), read("sw.js"), read("pwa.js"),
-  read("owner.html"), read("owner-preview-guard.js"), read("owner-workspace.js"),
-  read("catalog-service.mjs"), read("cloud-projects.mjs")
+  read("manifest.webmanifest"), read("owner.html"), read("owner-preview-guard.js"),
+  read("owner-workspace.js"), read("catalog-service.mjs"), read("local-projects.mjs"), read("storage.js")
 ]);
 
-// The current approved architecture is cloud-first: the active 24-specialty
-// catalog and project records are loaded from Supabase, with no offline catalog
-// or local project-storage fallback.
+// The specialty catalog and platform services remain online; project documents
+// are stored only in the user's browser/device.
 assert.match(catalog, /from\("lova_specializations"\)/);
 assert.match(catalog, /rows\.length !== 24/);
 assert.doesNotMatch(catalog, /FALLBACK_SPECIALTIES|offline-catalog/);
 assert.match(app, /listSpecializations\(\)/);
-assert.match(app, /listCloudProjects\(\)/);
+assert.match(app, /listLocalProjects\(\)/);
+assert.doesNotMatch(app, /listCloudProjects|cloud-projects\.mjs/);
 assert.match(createJs, /listSpecializations\(\)/);
-assert.match(createJs, /saveCloudProject\(project\)/);
-assert.match(cloudProjects, /export async function saveCloudProject/);
-assert.match(cloudProjects, /export async function getCloudProject/);
-assert.match(cloudProjects, /export async function listCloudProjects/);
-assert.doesNotMatch(app, /LOVAStorage\.getProjects|LOVAStorage\.saveProject/);
-assert.doesNotMatch(createJs, /LOVAStorage\.saveProject/);
-assert.doesNotMatch(workspaceJs, /LOVAStorage\.saveProject/);
+assert.match(createJs, /saveLocalProject\(project\)/);
+assert.doesNotMatch(createJs, /FREE_PROJECT_LIMIT|max_projects|saveCloudProject/);
+assert.match(workspaceJs, /getLocalProject\(projectId\)/);
+assert.match(workspaceJs, /saveLocalProject/);
+assert.match(workspaceJs, /queueLocalSave/);
+assert.doesNotMatch(workspaceJs, /getCloudProject|saveCloudProject|cloud-projects\.mjs/);
+assert.match(localProjects, /saveProject/);
+assert.match(storage, /indexedDB\.open/);
 
 assert.match(home, /href="\.\/workspace\.html"/, "Homepage must expose the unified workspace.");
 assert.match(home, /href="\.\/workspace\.html">مساحة العمل</, "Homepage must provide a visible workspace action.");
@@ -41,14 +42,15 @@ assert.match(ownerHtml, /owner-workspace\.js/);
 assert.match(ownerGuard, /api\/v1\/owner\/mfa-check/);
 assert.match(ownerSettings, /lova\.owner\.workspace\.settings/);
 
-// Legacy service workers are explicitly retired. No offline cache or fetch
-// fallback may intercept the cloud-first app.
+// The site remains online-only. Any previously installed service worker is
+// unregistered and its LOVA caches are purged; no new worker is registered.
 assert.match(pwa, /getRegistrations\(\)/);
 assert.match(pwa, /unregister\(\)/);
 assert.doesNotMatch(pwa, /serviceWorker\.register/);
 assert.match(sw, /self\.registration\.unregister/);
 assert.match(sw, /Intentionally no fetch handler/);
 assert.doesNotMatch(sw, /addEventListener\("fetch"/);
+assert.match(manifest, /يتطلب اتصالاً دائماً بالإنترنت/);
 
 assert.ok((await read("specialty-tools.js")).length > 100000, "Shared specialty tool engine must remain available.");
 for (const path of [
@@ -58,4 +60,4 @@ for (const path of [
   await assert.rejects(fs.access(new URL("../" + path, import.meta.url)), path + " must be absent from the repository.");
 }
 
-console.log("LOVA validation passed: 24 cloud specialties, Supabase project storage, unified workspace routing, owner access guard, and retired offline workers.");
+console.log("LOVA validation passed: 24 online specialties, device-local project storage, unified workspace routing, owner access guard, and retired offline workers.");

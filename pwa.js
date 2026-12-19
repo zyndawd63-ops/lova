@@ -14,14 +14,14 @@
   const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
   const update=()=>{
     message.textContent=navigator.onLine
-      ?"حفظ المشاريع محلياً على جهازك. بعض الخدمات والكتالوجات تحتاج اتصالاً بالإنترنت."
-      :"أنت غير متصل. تبقى مشاريعك المحلية محفوظة؛ افتح الصفحات التي زرتها سابقاً واستخدم الأدوات المتاحة محلياً.";
+      ?"تتطلب LOVA اتصالاً نشطاً بالإنترنت. تُحفظ مشاريعك محلياً على جهازك."
+      :"لا يوجد وضع عمل دون اتصال. أعد الاتصال بالإنترنت لمتابعة استخدام LOVA.";
   };
   window.addEventListener("online",update);
   window.addEventListener("offline",update);
   update();
   window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;install.hidden=false;});
-  window.addEventListener("appinstalled",()=>{installPrompt=null;install.hidden=true;message.textContent="تم تثبيت تطبيق LOVA على جهازك.";});
+  window.addEventListener("appinstalled",()=>{installPrompt=null;install.hidden=true;message.textContent="تم تثبيت تطبيق LOVA. يلزم اتصال بالإنترنت لاستخدام المنصة.";});
   install.addEventListener("click",async()=>{
     if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;return;}
     if(isIOS)message.textContent="لتثبيت LOVA على iPhone: اضغط مشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية».";
@@ -30,8 +30,14 @@
   install.hidden=!isIOS;
   if("serviceWorker" in navigator){
     window.addEventListener("load",async()=>{
-      try{await navigator.serviceWorker.register("./sw.js",{scope:"./"});}
-      catch(error){console.warn("LOVA app shell registration failed:",error);}
+      try{
+        const registrations=await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registrations.map(registration=>registration.unregister()));
+      }catch(error){console.warn("LOVA service worker cleanup failed:",error);}
+      try{
+        const keys=await caches.keys();
+        await Promise.all(keys.filter(key=>key.startsWith("lova-")).map(key=>caches.delete(key)));
+      }catch(error){console.warn("LOVA cache cleanup failed:",error);}
     },{once:true});
   }
 })();
