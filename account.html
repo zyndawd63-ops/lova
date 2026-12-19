@@ -51,27 +51,6 @@
 </div>
 <div class="sync-panel" id="accountSync"><h2 class="account-section-title">حفظ المشاريع على أجهزتك</h2><p class="account-muted" id="localCount">تُحفظ المشاريع محلياً على الجهاز والمتصفح المستخدمين، ولا تتم مزامنتها أو رفعها إلى خوادم LOVA. افتح المشروع من الجهاز نفسه، أو صدّره كملف لنقله إلى جهاز آخر.</p><div class="account-note">للاحتفاظ بنسخة دائمة، استخدم زر التصدير من مساحة العمل أو من مكتبة المشاريع.</div></div>
 
-<p class="account-muted">اختبار مزودي الوسائط والتخزين الاختياري (يتطلب إعداد أسرار الخادم أولاً):</p>
-<div class="account-actions">
-<button class="button button-outline" id="testImagekit" type="button">اختبار ImageKit</button>
-<button class="button button-outline" id="testTigris" type="button">اختبار Tigris</button>
-<button class="button button-outline" id="testYeap" type="button">اختبار Yeap</button>
-</div>
-<div class="account-status" id="storageStatus" role="status">لم يتم فحص حالة التخزين بعد.</div>
-<div class="storage-browser">
-  <h3 class="account-section-title">ملفات التخزين المرتبط</h3>
-  <p class="account-muted">بعد تفويض Box أو Dropbox يمكنك عرض الملفات ورفع ملفات حتى 50 ميغابايت وتنزيلها. تُرفع الملفات إلى حساب المزود الذي فوّضته.</p>
-  <div class="account-actions">
-    <select id="storageProvider" aria-label="مزود التخزين"><option value="box">Box</option><option value="dropbox">Dropbox</option></select>
-    <button class="button button-outline" id="loadStorageFiles" type="button">عرض الملفات</button>
-  </div>
-  <div class="account-actions">
-    <input id="storageUploadFile" type="file" aria-label="اختر ملفاً للرفع">
-    <button class="button button-primary" id="uploadStorageFile" type="button">رفع إلى التخزين</button>
-  </div>
-  <div id="storageFiles" class="storage-files" aria-live="polite"></div>
-</div>
-<p class="account-muted">حالة «متصل» تعني اكتمال تفويض OAuth وحفظ الرموز. لن نعرض الخدمة على أنها مجرّبة للتخزين قبل نجاح اختبار رفع وتنزيل ملف.</p>
 </div></div></div></div>
 </section>
 
