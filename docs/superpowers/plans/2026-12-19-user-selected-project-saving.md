@@ -46,9 +46,9 @@
 - Existing exportProjectFile({quiet}) remains the format-aware file export.
 - Add a finishProject(choice) handler in workspace.js; choices are device, export, and both. continue closes the dialog without persistence.
 
-- [ ] Step 1: Update regression tests to require no save on project creation or editing, and require explicit choice dialog/actions.
-- [ ] Step 2: Run the tests and confirm they fail against current autosave behavior.
-- [ ] Step 3: Remove creation-time and edit-time automatic writes; keep project state in memory until a selected action.
-- [ ] Step 4: Add the completion dialog and implement device-only, export-only, combined, and continue actions with truthful per-action status.
-- [ ] Step 5: Run all repository tests and project validation; review changed files and confirm no automatic write path remains.
-- [ ] Step 6: Commit changes, open a PR against main, and merge only after required checks pass.
+- [x] Step 1: Update regression tests to require no save on project creation or editing, and require explicit choice dialog/actions.
+- [x] Step 2: Run the tests and confirm they fail against current autosave behavior.
+- [x] Step 3: Remove creation-time and edit-time automatic writes; keep project state in memory until a selected action.
+- [x] Step 4: Add the completion dialog and implement device-only, export-only, combined, and continue actions with truthful per-action status.
+- [x] Step 5: Run all repository tests and project validation; review changed files and confirm no automatic write path remains.
+- [x] Step 6: Commit changes, open a PR against main, and merge only after required checks pass.
