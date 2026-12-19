@@ -31,7 +31,7 @@
 
 <div id="signedInPanel" hidden>
 <div class="account-user"><span>البريد الحالي:</span> <strong id="userEmail" class="account-email"></strong></div>
-<div class="account-settings-layout"><nav class="account-settings-nav" aria-label="أقسام إعدادات الحساب"><a href="#userPreferences">البيانات الشخصية</a><a href="#accountSecurity">البريد وكلمة المرور</a><a href="#accountSync">حفظ المشاريع</a></nav><div class="account-settings-content">
+<div class="account-settings-layout"><nav class="account-settings-nav" aria-label="أقسام إعدادات الحساب"><a href="#userPreferences">البيانات الشخصية</a><a href="#accountSecurity">البريد وكلمة المرور</a><a href="#accountSync">المزامنة والأجهزة</a><a href="#cloudStorage">التخزين المرتبط</a></nav><div class="account-settings-content">
 <div class="sync-panel" id="userPreferences">
 <h2 class="account-section-title">البيانات الشخصية</h2>
 <label for="displayName">الاسم</label><input id="displayName" type="text" maxlength="80" autocomplete="name" placeholder="الاسم الكامل">
@@ -50,7 +50,35 @@
 <p class="account-muted">لا تُعرض كلمة المرور ولا تُحفظ كنص داخل المنصة؛ يتولى Supabase Auth حمايتها.</p>
 </div>
 <div class="sync-panel" id="accountSync"><h2 class="account-section-title">حفظ المشاريع على أجهزتك</h2><p class="account-muted" id="localCount">تُحفظ المشاريع محلياً على الجهاز والمتصفح المستخدمين، ولا تتم مزامنتها أو رفعها إلى خوادم LOVA. افتح المشروع من الجهاز نفسه، أو صدّره كملف لنقله إلى جهاز آخر.</p><div class="account-note">للاحتفاظ بنسخة دائمة، استخدم زر التصدير من مساحة العمل أو من مكتبة المشاريع.</div></div>
-
+<div class="sync-panel" id="cloudStorage">
+<h2 class="account-section-title">التخزين السحابي المرتبط</h2>
+<p class="account-muted">اربط حساب Box أو Dropbox بحساب LOVA. تبقى مفاتيح الربط ورموز الدخول داخل الخادم، ولا تُعرض في المتصفح.</p>
+<div class="account-actions">
+<button class="button button-outline" id="connectBox" type="button">ربط Box</button>
+<button class="button button-outline" id="connectDropbox" type="button">ربط Dropbox</button>
+<button class="button button-primary" id="refreshStorage" type="button">تحديث الحالة</button>
+</div>
+<p class="account-muted">اختبار مزودي الوسائط والتخزين الاختياري (يتطلب إعداد أسرار الخادم أولاً):</p>
+<div class="account-actions">
+<button class="button button-outline" id="testImagekit" type="button">اختبار ImageKit</button>
+<button class="button button-outline" id="testTigris" type="button">اختبار Tigris</button>
+<button class="button button-outline" id="testYeap" type="button">اختبار Yeap</button>
+</div>
+<div class="account-status" id="storageStatus" role="status">لم يتم فحص حالة التخزين بعد.</div>
+<div class="storage-browser">
+  <h3 class="account-section-title">ملفات التخزين المرتبط</h3>
+  <p class="account-muted">بعد تفويض Box أو Dropbox يمكنك عرض الملفات ورفع ملفات حتى 50 ميغابايت وتنزيلها. تُرفع الملفات إلى حساب المزود الذي فوّضته.</p>
+  <div class="account-actions">
+    <select id="storageProvider" aria-label="مزود التخزين"><option value="box">Box</option><option value="dropbox">Dropbox</option></select>
+    <button class="button button-outline" id="loadStorageFiles" type="button">عرض الملفات</button>
+  </div>
+  <div class="account-actions">
+    <input id="storageUploadFile" type="file" aria-label="اختر ملفاً للرفع">
+    <button class="button button-primary" id="uploadStorageFile" type="button">رفع إلى التخزين</button>
+  </div>
+  <div id="storageFiles" class="storage-files" aria-live="polite"></div>
+</div>
+<p class="account-muted">حالة «متصل» تعني اكتمال تفويض OAuth وحفظ الرموز. لن نعرض الخدمة على أنها مجرّبة للتخزين قبل نجاح اختبار رفع وتنزيل ملف.</p>
 </div></div></div></div>
 </section>
 
