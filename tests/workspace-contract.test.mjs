@@ -41,7 +41,7 @@ test("specialty switching updates tools, modes, units and resources", () => {
 
 test("workspace provides specialty-specific export and explicit user-selected saving", () => {
   const js = read("workspace.js");
-  for (const token of ["async function finishProject(choice)", "saveLocalProject(currentProject)", "async function exportProjectFile", "FORMAT_PROFILES", 'extension:"dxf"', 'extension:"svg"', 'extension:"png"', "buildDxf()", "buildSvg()", "buildPngBlob()", "future.push", "DOMParser"]) {
+  for (const token of ["async function finishProject(choice)", "LOVA_FLUSH_ACTIVE_EDITOR", "saveLocalProject(currentProject)", "async function exportProjectFile", "FORMAT_PROFILES", 'extension:"dxf"', 'extension:"svg"', 'extension:"png"', "buildDxf()", "buildSvg()", "buildPngBlob()", "future.push", "DOMParser"]) {
     assert.ok(js.includes(token), "missing local editing capability: " + token);
   }
   assert.doesNotMatch(js, /saveCloudProject|getCloudProject/);
@@ -78,7 +78,7 @@ test("workspace activity center keeps a bounded session activity log", () => {
 
 test("projects are retained only after an explicit device-save or export choice", () => {
   const workspace = read("workspace.js");
-  const saveStart = workspace.indexOf("async function finishProject(choice)");
+  for (const token of ["async function finishProject(choice)", "LOVA_FLUSH_ACTIVE_EDITOR", "saveLocalProject(currentProject)", "async function exportProjectFile", "FORMAT_PROFILES", 'extension:"dxf"', 'extension:"svg"', 'extension:"png"', "buildDxf()", "buildSvg()", "buildPngBlob()", "future.push", "DOMParser"]) {
   const saveEnd = workspace.indexOf("function exportSvg", saveStart);
   const saveBlock = workspace.slice(saveStart, saveEnd);
   assert.ok(saveBlock.includes("await saveLocalProject(currentProject)"));
