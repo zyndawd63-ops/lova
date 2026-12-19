@@ -1,5 +1,5 @@
 import { listSpecializations } from "./catalog-service.mjs";
-import { listCloudProjects, saveCloudProject } from "./cloud-projects.mjs";
+import { listLocalProjects, saveLocalProject } from "./local-projects.mjs";
 
 const legacyAliases=new Map([
  ["الهندسة المعمارية","architecture"],["التصميم الداخلي والديكور","interior-design"],["الهندسة المدنية والإنشائية","civil-structural"],
@@ -89,10 +89,10 @@ if(assistantMode){
   countNotice.className="prototype-note";
   form.insertBefore(countNotice,form.querySelector(".button"));
   try{
-    const projects=await listCloudProjects();
-    countNotice.textContent="الخطة المجانية: "+projects.length+" من "+FREE_PROJECT_LIMIT+" مشروعين محفوظين سحابياً.";
+    const projects=await listLocalProjects();
+    countNotice.textContent="الخطة المجانية: "+projects.length+" من "+FREE_PROJECT_LIMIT+" مشروعين محفوظين على هذا الجهاز.";
   }catch(error){
-    countNotice.textContent="يلزم تسجيل الدخول والاتصال بالسحابة لإنشاء مشروع وحفظه.";
+    countNotice.textContent="مشاريعك تُحفظ على هذا الجهاز ولا تحتاج إلى تسجيل دخول أو تخزين سحابي.";
   }
 })();
 
@@ -100,9 +100,9 @@ form.addEventListener("submit",async event=>{
   event.preventDefault();
   try{
     if(!await specialtiesReady)throw new Error("تعذر تحميل التخصصات من الخادم. أعد تحميل الصفحة بعد التحقق من الاتصال.");
-    const projects=await listCloudProjects();
+    const projects=await listLocalProjects();
     if(projects.length>=FREE_PROJECT_LIMIT){
-      message.textContent="وصلت إلى حد المشروعين في الخطة المجانية على حسابك السحابي.";
+      message.textContent="وصلت إلى حد المشروعين في هذه النسخة المحلية من LOVA.";
       message.style.color="#b65d36";return;
     }
     const name=document.getElementById("projectName").value.trim();
@@ -116,7 +116,7 @@ form.addEventListener("submit",async event=>{
       description:document.getElementById("projectDescription").value.trim(),
       createdAt:now,updatedAt:now,notes:"",drawing:{version:1,items:[],mode:"مخطط",sheetName:"لوحة المشروع",gridOn:true}
     };
-    await saveCloudProject(project);
+    await saveLocalProject(project);
     location.href="./workspace.html?id="+encodeURIComponent(project.id)+"&specialty="+encodeURIComponent(specialtySlug);
   }catch(error){
     message.textContent=error.message||"تعذّر حفظ المشروع. صدّر أعمالك القديمة أو أفرغ مساحة ثم حاول مجدداً.";
