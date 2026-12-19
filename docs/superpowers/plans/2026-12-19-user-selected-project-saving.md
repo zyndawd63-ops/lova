@@ -21,6 +21,7 @@
 - New project creation must not persist a record before the user chooses.
 - Editing a previously saved project must not overwrite it on blur, timer, specialty change, or program change.
 - Integrated specialty editors must retain their current data in the in-memory project object and flush it before the user's explicit save/export choice.
+- Show a dirty-state indicator and warn before navigating away from an unsaved draft.
 - Export-only must not write IndexedDB.
 - Combined save/export must not report total success if either operation fails.
 - Dismissing or continuing without saving must preserve the live in-page draft without creating a stored copy.
