@@ -31,10 +31,11 @@ test("project creation, editing and library use local device storage while platf
   const create = await readFile(new URL("../create.js", import.meta.url), "utf8");
   const workspace = await readFile(new URL("../workspace.js", import.meta.url), "utf8");
   const library = await readFile(new URL("../app.js", import.meta.url), "utf8");
-  assert.match(create, /saveLocalProject\(project\)/);
-  assert.match(create, /عدد غير محدود/);
+  assert.doesNotMatch(create, /saveLocalProject/);
+  assert.match(create, /لا تُحفظ مشاريعك تلقائياً/);
   assert.match(workspace, /saveLocalProject\(currentProject\)/);
-  assert.match(workspace, /queueLocalSave/);
+  assert.ok(workspace.includes("finishProject(choice)"));
+  assert.doesNotMatch(workspace, /queueLocalSave/);
   assert.match(library, /listLocalProjects\(\)/);
   assert.doesNotMatch(create+workspace+library, /saveCloudProject|listCloudProjects|getCloudProject/);
 });

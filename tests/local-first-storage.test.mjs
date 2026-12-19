@@ -3,28 +3,36 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 
-test("new projects are created in IndexedDB without cloud accounts or project quotas", async () => {
+test("new projects remain session-only until the user explicitly chooses to retain them", async () => {
   const create = await read("create.js");
   const html = await read("create.html");
   const adapter = await read("local-projects.mjs");
   const storage = await read("storage.js");
-  assert.match(create, /saveLocalProject/);
-  assert.match(create, /عدد غير محدود/);
+  assert.doesNotMatch(create, /saveLocalProject|saveProject\(/);
+  assert.ok(create.includes("workspace.html?id="));
+  assert.ok(create.includes("lova.pendingProjectDraft"));
+  assert.match(create, /لا تُحفظ مشاريعك تلقائياً/);
   assert.doesNotMatch(create, /FREE_PROJECT_LIMIT|max_projects|saveCloudProject/);
   assert.match(html, /storage\.js/);
   assert.match(storage, /indexedDB\.open/);
   assert.match(adapter, /LOVAStorage/);
 });
 
-test("workspace autosaves locally and exports without cloud project reads or writes", async () => {
+test("workspace editing does not persist automatically and exposes explicit retention choices", async () => {
   const workspace = await read("workspace.js");
-  assert.match(workspace, /saveLocalProject\(currentProject\)/);
+  const html = await read("workspace.html");
   assert.match(workspace, /getLocalProject\(projectId\)/);
-  assert.match(workspace, /queueLocalSave/);
+  assert.doesNotMatch(workspace, /queueLocalSave|saveLocalProject\(projectSnapshot/);
+  assert.match(workspace, /async function finishProject\(choice\)/);
+  assert.match(workspace, /saveLocalProject\(currentProject\)/);
+  assert.ok(workspace.includes('choice==="device"') || workspace.includes('choice==="both"'));
+  assert.ok(workspace.includes('choice==="export"') || workspace.includes('choice==="both"'));
+  assert.ok(html.includes('id="finishDialog"'));
+  for (const choice of ["device","export","both","continue"]) assert.ok(html.includes('data-finish-choice="' + choice + '"'), "missing " + choice + " choice");
   assert.doesNotMatch(workspace, /getCloudProject|cloud-projects\.mjs|saveCloudProject/);
 });
 
-test("project library contains only device-local projects and has no cloud filter", async () => {
+test("project library contains only explicitly saved device-local projects", async () => {
   const app = await read("app.js");
   const html = await read("projects.html");
   assert.match(app, /listLocalProjects/);

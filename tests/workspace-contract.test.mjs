@@ -19,7 +19,8 @@ test("one unified workspace shell exists and references its own assets", () => {
     assert.ok(html.includes('id="' + id + '"'), "missing workspace control " + id);
   }
   assert.doesNotMatch(html, /id="saveMethod"|assetUpload/);
-  assert.match(html, /حفظ محلي/);
+  assert.match(html, /الحفظ باختيارك/);
+  assert.match(html, /id="finishDialog"/);
   assert.equal(existsSync(new URL("../studio-preview.html", import.meta.url)), false);
   assert.equal(existsSync(new URL("../studio-preview.js", import.meta.url)), false);
   assert.equal(existsSync(new URL("../studio-preview.css", import.meta.url)), false);
@@ -38,9 +39,9 @@ test("specialty switching updates tools, modes, units and resources", () => {
   }
 });
 
-test("workspace provides specialty-specific open-format export, undo/redo and local autosave", () => {
+test("workspace provides specialty-specific export and explicit user-selected saving", () => {
   const js = read("workspace.js");
-  for (const token of ["async function save()", "saveLocalProject(currentProject)", "async function exportProjectFile", "FORMAT_PROFILES", "extension:\"dxf\"", "extension:\"svg\"", "extension:\"png\"", "buildDxf()", "buildSvg()", "buildPngBlob()", "future.push", "DOMParser", "queueLocalSave"]) {
+  for (const token of ["async function finishProject(choice)", "LOVA_FLUSH_ACTIVE_EDITOR", "saveLocalProject(currentProject)", "async function exportProjectFile", "FORMAT_PROFILES", 'extension:"dxf"', 'extension:"svg"', 'extension:"png"', "buildDxf()", "buildSvg()", "buildPngBlob()", "future.push", "DOMParser"]) {
     assert.ok(js.includes(token), "missing local editing capability: " + token);
   }
   assert.doesNotMatch(js, /saveCloudProject|getCloudProject/);
@@ -75,16 +76,17 @@ test("workspace activity center keeps a bounded session activity log", () => {
   assert.match(js, /function renderActivity/);
 });
 
-test("projects retain an editable local recovery copy and export a discipline-appropriate interoperable format", () => {
+test("projects are retained only after an explicit device-save or export choice", () => {
   const workspace = read("workspace.js");
-  const saveStart = workspace.indexOf("async function save()");
+  const saveStart = workspace.indexOf("async function finishProject(choice)");
   const saveEnd = workspace.indexOf("function exportSvg", saveStart);
   const saveBlock = workspace.slice(saveStart, saveEnd);
   assert.ok(saveBlock.includes("await saveLocalProject(currentProject)"));
   assert.ok(saveBlock.includes("await exportProjectFile({quiet:true})"));
-  assert.match(saveBlock, /saveLocalProject/);
+  assert.ok(saveBlock.includes('choice==="device"') || saveBlock.includes('choice==="both"'));
+  assert.ok(saveBlock.includes('choice==="export"') || saveBlock.includes('choice==="both"'));
+  assert.ok(saveBlock.includes("LOVA_FLUSH_ACTIVE_EDITOR"));
 });
-
 test("CAD ribbon commands remain horizontally grouped and do not wrap into vertical stacks", () => {
   const html = read("workspace.html");
   const css = read("workspace.css");

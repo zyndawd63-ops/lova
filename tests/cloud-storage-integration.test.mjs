@@ -10,23 +10,38 @@ const projects = await read("projects.html");
 const owner = await read("owner.js");
 const ownerHtml = await read("owner.html");
 const account = await read("account.js");
+const specialtyTools = await read("specialty-tools.js");
 const accountHtml = await read("account.html");
 const api = await read("supabase/functions/lova-api/index.ts");
 
-test("project creation stores drafts locally and has no account quota or cloud upload", () => {
-  assert.match(create, /saveLocalProject/);
-  assert.match(create, /عدد غير محدود/);
+test("project creation keeps a temporary session draft and does not create a saved record", () => {
+  assert.doesNotMatch(create, /saveLocalProject|saveProject\(/);
+  assert.match(create, /lova\.pendingProjectDraft/);
+  assert.match(create, /لا تُحفظ مشاريعك تلقائياً/);
   assert.doesNotMatch(create, /FREE_PROJECT_LIMIT|max_projects|saveCloudProject/);
 });
 
-test("workspace autosaves edits to IndexedDB and never reads or writes cloud project records", () => {
-  assert.match(workspace, /queueLocalSave/);
-  assert.match(workspace, /saveLocalProject/);
-  assert.match(workspace, /getLocalProject/);
+test("workspace persists only after an explicit user choice and never uses cloud project records", () => {
+  assert.doesNotMatch(workspace, /queueLocalSave|saveLocalProject\(projectSnapshot/);
+  assert.match(workspace, /async function finishProject\(choice\)/);
+  assert.match(workspace, /saveLocalProject\(currentProject\)/);
+  assert.match(workspace, /getLocalProject\(projectId\)/);
   assert.doesNotMatch(workspace, /getCloudProject|saveCloudProject|cloud-projects\.mjs/);
 });
 
-test("project library reads local projects only and supports export, import, and local delete", () => {
+test("integrated specialty editors keep edits in memory and never auto-save or cloud-sync projects", () => {
+  assert.equal(specialtyTools.includes("window.LOVAStorage.saveProject"), false);
+  assert.equal(specialtyTools.includes("window.LOVACloudSync?.schedule"), false);
+  assert.ok(specialtyTools.includes("window.LOVA_FLUSH_ACTIVE_EDITOR=saveNow"));
+  assert.ok(specialtyTools.includes("function commitEditorDraft"));
+  assert.ok(specialtyTools.includes("lova:project-dirty"));
+  assert.ok(specialtyTools.includes("lova:project-exported"));
+  assert.ok(workspace.includes("lova:project-dirty"));
+  assert.ok(workspace.includes("beforeunload"));
+  assert.ok(workspace.includes("function markSaved"));
+  assert.match(specialtyTools, /specialtyWorkspaceActive=editorId/);
+});
+test("project library reads explicitly saved local projects and supports export, import, and local delete", () => {
   assert.match(app, /listLocalProjects/);
   assert.match(app, /deleteLocalProject/);
   assert.match(app, /تصدير نسخة/);

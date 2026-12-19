@@ -10,7 +10,7 @@ test("all five remaining interior workbenches are hosted inside the common LOVA 
  assert.match(source,/document\.body\.classList\.add\('lova-program-focused'\)/);
 });
 
-test("shared workspace hub exposes complete project package import and export",async()=>{
+test("shared workspace hub exports and imports the current project draft without persisting it",async()=>{
  const source=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
  assert.match(source,/createLovaWorkspacePackage/);
  assert.match(source,/mergeLovaWorkspacePackage/);
@@ -18,14 +18,17 @@ test("shared workspace hub exposes complete project package import and export",a
  assert.match(source,/تصدير حزمة المشروع كاملة/);
  assert.match(source,/استيراد ودمج حزمة مشروع/);
  assert.match(source,/50\*1024\*1024/);
- assert.match(source,/window\.LOVAStorage\.saveProject\(next\)/);
+ assert.ok(source.includes("Object.assign(currentProject,next)"));
+ assert.equal(source.includes("window.LOVAStorage.saveProject"),false);
+ assert.equal(source.includes("window.LOVACloudSync"),false);
 });
 
-test("every new program persists under its own editor id and records shared project activity",async()=>{
+test("every new program updates its in-memory project draft under its editor id",async()=>{
  const source=await readFile(new URL("../specialty-tools.js",import.meta.url),"utf8");
  for(const id of ["interiorRevit","blender","enscape","twinmotion","chiefArchitect"])assert.ok(source.includes('"'+id+'"'));
  assert.match(source,/currentProject\.specialtyWorkspace\[editorId\]=snapshot/);
- assert.match(source,/recordLovaWorkspaceActivity\(currentProject,editorId\)/);
+ assert.ok(source.includes("recordLovaWorkspaceActivity(currentProject,activeEditorId)"));
+ assert.ok(source.includes("window.LOVA_FLUSH_ACTIVE_EDITOR=saveNow"));
  assert.match(source,/currentProject\.specialtyWorkspaceActive=editorId/);
 });
 
