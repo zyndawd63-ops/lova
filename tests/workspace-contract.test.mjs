@@ -78,16 +78,15 @@ test("workspace activity center keeps a bounded session activity log", () => {
 
 test("projects are retained only after an explicit device-save or export choice", () => {
   const workspace = read("workspace.js");
-  for (const token of ["async function finishProject(choice)", "LOVA_FLUSH_ACTIVE_EDITOR", "saveLocalProject(currentProject)", "async function exportProjectFile", "FORMAT_PROFILES", 'extension:"dxf"', 'extension:"svg"', 'extension:"png"', "buildDxf()", "buildSvg()", "buildPngBlob()", "future.push", "DOMParser"]) {
+  const saveStart = workspace.indexOf("async function finishProject(choice)");
   const saveEnd = workspace.indexOf("function exportSvg", saveStart);
   const saveBlock = workspace.slice(saveStart, saveEnd);
   assert.ok(saveBlock.includes("await saveLocalProject(currentProject)"));
   assert.ok(saveBlock.includes("await exportProjectFile({quiet:true})"));
-  assert.match(saveBlock, /saveLocalProject/);
-  assert.match(saveBlock, /choice==="device"|choice==="both"/);
-  assert.match(saveBlock, /choice==="export"|choice==="both"/);
+  assert.ok(saveBlock.includes('choice==="device"') || saveBlock.includes('choice==="both"'));
+  assert.ok(saveBlock.includes('choice==="export"') || saveBlock.includes('choice==="both"'));
+  assert.ok(saveBlock.includes("LOVA_FLUSH_ACTIVE_EDITOR"));
 });
-
 test("CAD ribbon commands remain horizontally grouped and do not wrap into vertical stacks", () => {
   const html = read("workspace.html");
   const css = read("workspace.css");
