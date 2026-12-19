@@ -77,12 +77,12 @@ test("workspace activity center keeps a bounded session activity log", () => {
 
 test("projects are retained only after an explicit device-save or export choice", () => {
   const workspace = read("workspace.js");
-  const saveStart = workspace.indexOf("async function save()");
+  const saveStart = workspace.indexOf("async function finishProject(choice)");
   const saveEnd = workspace.indexOf("function exportSvg", saveStart);
   const saveBlock = workspace.slice(saveStart, saveEnd);
   assert.ok(saveBlock.includes("await saveLocalProject(currentProject)"));
   assert.ok(saveBlock.includes("await exportProjectFile({quiet:true})"));
-  assert.match(saveBlock, /saveLocalProject/);
+  assert.match(saveBlock, /saveLocalProject/);\n  assert.match(saveBlock, /choice===\\"device\\"|choice===\\"both\\"/);\n  assert.match(saveBlock, /choice===\\"export\\"|choice===\\"both\\"/);
 });
 
 test("CAD ribbon commands remain horizontally grouped and do not wrap into vertical stacks", () => {
