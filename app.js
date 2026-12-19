@@ -75,7 +75,7 @@ async function renderProjects({refresh=true}={}){
  if(!cachedProjects.length||!projects.length){
   const empty=document.createElement("div");empty.className="projects-empty";
   const title=document.createElement("strong"),copy=document.createElement("p");
-  if(!cachedProjects.length){title.textContent="لا توجد مشاريع محفوظة بعد";copy.textContent="أنشئ مشروعك الأول، أو سجّل الدخول لعرض مشاريعك المحفوظة سحابياً.";const link=document.createElement("a");link.className="button button-primary";link.href="./create.html";link.textContent="إنشاء أول مشروع";empty.append(title,copy,link)}
+  if(!cachedProjects.length){title.textContent="لا توجد مشاريع محفوظة بعد";copy.textContent="أنشئ مشروعك الأول؛ سيُحفظ على هذا الجهاز دون حساب سحابي.";const link=document.createElement("a");link.className="button button-primary";link.href="./create.html";link.textContent="إنشاء أول مشروع";empty.append(title,copy,link)}
   else{title.textContent="لا توجد نتائج مطابقة";copy.textContent="جرّب تغيير عبارة البحث أو مصدر المشاريع.";empty.append(title,copy)}
   target.appendChild(empty);return;
  }
@@ -89,11 +89,8 @@ async function renderProjects({refresh=true}={}){
   const description=document.createElement("p");description.textContent=project.description||"لا يوجد وصف إضافي.";
   const actions=document.createElement("div");actions.className="project-card-actions";
   const open=document.createElement("a");open.className="button button-primary";open.href="./workspace.html?id="+encodeURIComponent(project.id)+"&specialty="+encodeURIComponent(project.specialtySlug||"architecture");open.textContent="فتح مساحة العمل";
-  const remove=document.createElement("button");remove.className="button button-outline";remove.type="button";
-  remove.textContent="نسخة محلية";remove.disabled=true;
-  remove.title="حذف المشاريع المحلية سيُتاح بعد التحقق من سلامة إدارة الملفات المرتبطة.";
   const exportButton=document.createElement("button");exportButton.className="button button-outline";exportButton.type="button";exportButton.textContent="تصدير نسخة";exportButton.addEventListener("click",()=>downloadJson(backupFileName(project.name)+"-lova.json",createLocalBackup([project])));
-  actions.append(open,exportButton,remove);card.append(top,title,description,actions);target.appendChild(card);
+  actions.append(open,exportButton);card.append(top,title,description,actions);target.appendChild(card);
  });
 }
 projectSearch?.addEventListener("input",()=>renderProjects({refresh:false}));
@@ -120,7 +117,7 @@ importFile?.addEventListener("change",async()=>{
   const candidates=parsed.projects.filter(project=>!known.has(project.id));
   const capacity=Math.max(0,2-existing.length),toImport=candidates.slice(0,capacity);
   if(!toImport.length){
-   if(status)status.textContent=candidates.length?"وصلت إلى حد المشروعين السحابيين أو أن المشاريع موجودة مسبقاً. لم تُستبدل أي بيانات.":"كل مشاريع النسخة موجودة مسبقاً؛ لم تتغير بياناتك.";
+   if(status)status.textContent=candidates.length?"وصلت إلى حد المشروعين المحليين أو أن المشاريع موجودة مسبقاً. لم تُستبدل أي بيانات.":"كل مشاريع النسخة موجودة مسبقاً؛ لم تتغير بياناتك.";
    return;
   }
   if(!confirm("سيتم استيراد "+toImport.length+" مشروعاً جديداً. لن تُستبدل المشاريع الموجودة. هل تتابع؟"))return;
@@ -133,4 +130,4 @@ importFile?.addEventListener("change",async()=>{
 });
 document.getElementById("ideaButton")?.addEventListener("click",()=>{const value=document.getElementById("ideaInput").value.trim(),feedback=document.getElementById("ideaFeedback");if(!value){feedback.textContent="اكتب وصفاً مختصراً لفكرتك أولاً.";document.getElementById("ideaInput").focus();return}feedback.textContent="أُعدّ الوصف لهذه الجلسة فقط. افتح إنشاء مشروع لحفظه على هذا الجهاز دون حساب سحابي."});
 document.getElementById("langToggle")?.remove();window.addEventListener("lova:languagechange",renderSpecialties);
-(async()=>{try{await renderProjects();const note=document.querySelector(".projects-footnote");if(note)note.textContent="تُعرض المشاريع المحلية على هذا الجهاز. المشاريع السحابية القديمة تظهر أيضاً عند توفر الاتصال."}catch(error){console.error(error);const note=document.querySelector(".projects-footnote");if(note)note.textContent="تعذر تحميل المشاريع من السحابة؛ تحقق من الاتصال وتسجيل الدخول."}})();
+(async()=>{try{await renderProjects();const note=document.querySelector(".projects-footnote");if(note)note.textContent="تُعرض المشاريع المحلية على هذا الجهاز. المشاريع السحابية القديمة تظهر أيضاً عند توفر الاتصال."}catch(error){console.error(error);const note=document.querySelector(".projects-footnote");if(note)note.textContent="تعذر قراءة التخزين المحلي على هذا الجهاز؛ أعد تحميل الصفحة وحاول مجدداً."}})();
