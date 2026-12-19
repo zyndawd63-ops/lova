@@ -1,4 +1,5 @@
-import { getCloudProject, saveCloudProject } from "./cloud-projects.mjs";
+import { getCloudProject } from "./cloud-projects.mjs";
+import { getLocalProject, saveLocalProject } from "./local-projects.mjs";
 const $=id=>document.getElementById(id);
 const workspacePanelButtons=[...document.querySelectorAll("[data-workspace-panel]")];
 function closeWorkspaceMobilePanels(){
@@ -128,11 +129,11 @@ async function exportProjectFile({quiet=false}={}){
 async function save(){
  const currentProject=projectSnapshot();
  try{
-  const saved=await saveCloudProject(currentProject);
-  if(!saved?.isCloud)throw new Error("لم يؤكد الخادم حفظ المشروع سحابياً.");
+  const saved=await saveLocalProject(currentProject);
+  if(!saved?.savedLocally)throw new Error("لم يتم تأكيد حفظ المشروع على هذا الجهاز.");
   await exportProjectFile({quiet:true});
   const profile=getProjectFormatProfile();
-  $("saveState").textContent="حُفظت نسخة العمل وصُدّرت بصيغة "+profile.extension.toUpperCase()+" ✓";
+  $("saveState").textContent="حُفظ المشروع محلياً وصُدّرت نسخة بصيغة "+profile.extension.toUpperCase()+" ✓";
   recordActivity("حفظ نسخة العمل وتصدير "+profile.extension.toUpperCase()+": "+currentProject.name);
  }catch(error){
   console.warn("LOVA project save/export:",error);
@@ -155,7 +156,11 @@ $("exportJson").addEventListener("click",()=>download(new Blob([JSON.stringify({
 (async()=>{
  try{
   if(projectId){
-   const found=await getCloudProject(projectId);
+   let found=await getLocalProject(projectId);
+   if(!found){
+    found=await getCloudProject(projectId);
+    if(found){await saveLocalProject(found);recordActivity("نُسخت نسخة من المشروع السحابي إلى هذا الجهاز؛ بقيت النسخة السحابية دون تغيير.");}
+   }
    if(found){
     project=found;
     window.LOVA_CURRENT_PROJECT=project;
@@ -164,8 +169,8 @@ $("exportJson").addEventListener("click",()=>download(new Blob([JSON.stringify({
     $("specialty").value=found.specialtySlug||current[0];activeProgram="";setupSpecialty($("specialty").value);
     if(found.program&&[...$("program").options].some(o=>o.value===found.program)){$("program").value=found.program;activeProgram=found.program;$("programTitle").textContent=current[1]+" — "+activeProgram}
     const data=found.drawing||null;
-    if(data){items=Array.isArray(data.items)?data.items:[];$("sheetName").value=data.sheetName||"لوحة المشروع";$("sheetLabel").textContent=$("sheetName").value;gridOn=data.gridOn!==false;if(data.mode)$("mode").value=data.mode;render();$("saveState").textContent="تم تحميل المشروع من السحابة"}
+    if(data){items=Array.isArray(data.items)?data.items:[];$("sheetName").value=data.sheetName||"لوحة المشروع";$("sheetLabel").textContent=$("sheetName").value;gridOn=data.gridOn!==false;if(data.mode)$("mode").value=data.mode;render();$("saveState").textContent="تم تحميل المشروع من هذا الجهاز"}
    }
   }
- }catch(e){$("saveState").textContent="تعذر تحميل المشروع من السحابة: "+(e.message||"تحقق من الاتصال وتسجيل الدخول") }
+ }catch(e){$("saveState").textContent="تعذر تحميل المشروع: "+(e.message||"تحقق من الاتصال وتسجيل الدخول") }
 })();
