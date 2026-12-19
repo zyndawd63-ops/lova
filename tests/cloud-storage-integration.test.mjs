@@ -30,9 +30,10 @@ test("workspace persists only after an explicit user choice and never uses cloud
 });
 
 test("integrated specialty editors keep edits in memory and never auto-save or cloud-sync projects", () => {
-  assert.doesNotMatch(specialtyTools, /window\\.LOVAStorage\\.saveProject|window\\.LOVACloudSync\\?\\.schedule/);
-  assert.match(specialtyTools, /window\\.LOVA_FLUSH_ACTIVE_EDITOR=saveNow/);
-  assert.match(specialtyTools, /function commitEditorDraft/);
+  assert.equal(specialtyTools.includes("window.LOVAStorage.saveProject"), false);
+  assert.equal(specialtyTools.includes("window.LOVACloudSync?.schedule"), false);
+  assert.ok(specialtyTools.includes("window.LOVA_FLUSH_ACTIVE_EDITOR=saveNow"));
+  assert.ok(specialtyTools.includes("function commitEditorDraft"));
   assert.match(specialtyTools, /specialtyWorkspaceActive=editorId/);
 });
 test("project library reads explicitly saved local projects and supports export, import, and local delete", () => {
