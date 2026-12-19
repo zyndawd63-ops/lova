@@ -34,31 +34,28 @@ function renderDashboard(data){
   $("activeUsers").textContent=fmt(data.active_users_30d);
   $("sessions").textContent=fmt(data.runtime_sessions);
   $("generated").textContent="آخر تحديث مباشر: "+new Date(data.generated_at).toLocaleString("ar");
-  $("systemHealth").textContent="● قراءات قاعدة البيانات ناجحة";
+  $("systemHealth").textContent="● الخدمات الأساسية تعمل";
   $("ownerVerified").textContent="● تم التحقق من المالك";
-  const plans=$("plans");plans.replaceChildren();
-  for(const [name,count] of Object.entries(data.accounts_by_plan||{})){const el=document.createElement("span");el.className="owner-plan";el.textContent=name+" : "+fmt(count);plans.append(el);}
 }
 async function loadUsers(){
-  const body=$("userRows");body.innerHTML='<tr><td colspan="4" class="owner-empty">جارٍ تحميل الحسابات…</td></tr>';
+  const body=$("userRows");body.innerHTML='<tr><td colspan="3" class="owner-empty">جارٍ تحميل الحسابات…</td></tr>';
   const {data,error}=await supabase.rpc("get_lova_owner_users");
-  if(error){body.replaceChildren();const row=document.createElement("tr");const cell=document.createElement("td");cell.colSpan=4;cell.className="owner-empty";cell.textContent="تعذر تحميل قائمة الحسابات: "+(error.message||"خطأ");row.append(cell);body.append(row);return;}
+  if(error){body.replaceChildren();const row=document.createElement("tr");const cell=document.createElement("td");cell.colSpan=3;cell.className="owner-empty";cell.textContent="تعذر تحميل قائمة الحسابات: "+(error.message||"خطأ");row.append(cell);body.append(row);return;}
   userDirectory=Array.isArray(data?.items)?data.items:[];
   renderUsers();
 }
 function renderUsers(){
   const query=($("userSearch").value||"").trim().toLowerCase();
-  const filtered=userDirectory.filter(user=>[user.email,user.plan].some(value=>String(value||"").toLowerCase().includes(query)));
+  const filtered=userDirectory.filter(user=>String(user.email||"").toLowerCase().includes(query));
   $("userCount").textContent=fmt(filtered.length)+" من "+fmt(userDirectory.length)+" حساب";
   const body=$("userRows");body.replaceChildren();
-  if(!filtered.length){body.innerHTML='<tr><td colspan="4" class="owner-empty">لا توجد حسابات مطابقة.</td></tr>';return;}
+  if(!filtered.length){body.innerHTML='<tr><td colspan="3" class="owner-empty">لا توجد حسابات مطابقة.</td></tr>';return;}
   filtered.forEach(user=>{
     const tr=document.createElement("tr");
     const cells=[
       user.email||"بريد غير متاح",
       user.created_at?new Date(user.created_at).toLocaleDateString("ar"):"—",
       user.last_sign_in_at?new Date(user.last_sign_in_at).toLocaleDateString("ar"):"لم يسجل الدخول",
-      user.plan||"free",
     ];
     cells.forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.append(td);});
     body.append(tr);
