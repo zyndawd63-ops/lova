@@ -20,6 +20,7 @@
 ## Review Focus
 - New project creation must not persist a record before the user chooses.
 - Editing a previously saved project must not overwrite it on blur, timer, specialty change, or program change.
+- Integrated specialty editors must retain their current data in the in-memory project object and flush it before the user's explicit save/export choice.
 - Export-only must not write IndexedDB.
 - Combined save/export must not report total success if either operation fails.
 - Dismissing or continuing without saving must preserve the live in-page draft without creating a stored copy.
@@ -33,9 +34,11 @@
 - Modify: workspace.js
 - Modify: workspace.html
 - Modify: workspace.css
+- Modify: specialty-tools.js
 - Test: tests/local-first-storage.test.mjs
 - Test: tests/workspace-contract.test.mjs
 - Test: tests/workspace-layout.test.mjs
+- Test: tests/cloud-storage-integration.test.mjs
 
 **Interfaces:**
 - Existing saveLocalProject(project) remains the only explicit IndexedDB write.
