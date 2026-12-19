@@ -38,12 +38,12 @@ test("specialty switching updates tools, modes, units and resources", () => {
   }
 });
 
-test("workspace provides specialty-specific open-format export, undo/redo and SVG import/export", () => {
+test("workspace provides specialty-specific open-format export, undo/redo and local autosave", () => {
   const js = read("workspace.js");
-  for (const token of ["async function save()", "saveCloudProject(currentProject)", "async function exportProjectFile", "FORMAT_PROFILES", "extension:\"dxf\"", "extension:\"svg\"", "extension:\"png\"", "buildDxf()", "buildSvg()", "buildPngBlob()", "future.push", "DOMParser"]) {
+  for (const token of ["async function save()", "saveLocalProject(currentProject)", "async function exportProjectFile", "FORMAT_PROFILES", "extension:\"dxf\"", "extension:\"svg\"", "extension:\"png\"", "buildDxf()", "buildSvg()", "buildPngBlob()", "future.push", "DOMParser", "queueLocalSave"]) {
     assert.ok(js.includes(token), "missing local editing capability: " + token);
   }
-  assert.match(js, /saveCloudProject|getCloudProject/);
+  assert.doesNotMatch(js, /saveCloudProject|getCloudProject/);
 });
 
 test("new projects and project cards route to the unified workspace", () => {
@@ -51,10 +51,12 @@ test("new projects and project cards route to the unified workspace", () => {
   assert.match(read("app.js"), /workspace\.html\?id=/);
 });
 
-test("workspace loads projects from the cloud and does not rely on an offline shell", () => {
+test("workspace loads projects from IndexedDB and does not rely on an offline shell", () => {
   const sw = read("sw.js"), js = read("workspace.js");
-  assert.match(js, /getCloudProject\(projectId\)/);
-  assert.match(js, /saveCloudProject\(currentProject\)/);
+  assert.match(js, /getLocalProject\(projectId\)/);
+  assert.match(js, /saveLocalProject/);
+  assert.doesNotMatch(js, /getCloudProject|saveCloudProject/);
+  assert.match(sw, /self\.registration\.unregister/);
   assert.doesNotMatch(sw, /addEventListener\("fetch"/);
 });
 
@@ -73,17 +75,15 @@ test("workspace activity center keeps a bounded session activity log", () => {
   assert.match(js, /function renderActivity/);
 });
 
-test("projects retain an editable recovery copy and export a discipline-appropriate interoperable format", () => {
+test("projects retain an editable local recovery copy and export a discipline-appropriate interoperable format", () => {
   const workspace = read("workspace.js");
   const saveStart = workspace.indexOf("async function save()");
   const saveEnd = workspace.indexOf("function exportSvg", saveStart);
   const saveBlock = workspace.slice(saveStart, saveEnd);
-  assert.ok(saveBlock.includes("await saveCloudProject(currentProject)"));
+  assert.ok(saveBlock.includes("await saveLocalProject(currentProject)"));
   assert.ok(saveBlock.includes("await exportProjectFile({quiet:true})"));
-  assert.ok(workspace.includes("async function exportProjectFile"));
-  assert.match(saveBlock, /saveCloudProject/);
+  assert.match(saveBlock, /saveLocalProject/);
 });
-
 
 test("CAD ribbon commands remain horizontally grouped and do not wrap into vertical stacks", () => {
   const html = read("workspace.html");
