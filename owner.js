@@ -40,9 +40,9 @@ function renderDashboard(data){
   for(const [name,count] of Object.entries(data.accounts_by_plan||{})){const el=document.createElement("span");el.className="owner-plan";el.textContent=name+" : "+fmt(count);plans.append(el);}
 }
 async function loadUsers(){
-  const body=$("userRows");body.innerHTML='<tr><td colspan="5" class="owner-empty">جارٍ تحميل الحسابات…</td></tr>';
+  const body=$("userRows");body.innerHTML='<tr><td colspan="4" class="owner-empty">جارٍ تحميل الحسابات…</td></tr>';
   const {data,error}=await supabase.rpc("get_lova_owner_users");
-  if(error){body.replaceChildren();const row=document.createElement("tr");const cell=document.createElement("td");cell.colSpan=5;cell.className="owner-empty";cell.textContent="تعذر تحميل قائمة الحسابات: "+(error.message||"خطأ");row.append(cell);body.append(row);return;}
+  if(error){body.replaceChildren();const row=document.createElement("tr");const cell=document.createElement("td");cell.colSpan=4;cell.className="owner-empty";cell.textContent="تعذر تحميل قائمة الحسابات: "+(error.message||"خطأ");row.append(cell);body.append(row);return;}
   userDirectory=Array.isArray(data?.items)?data.items:[];
   renderUsers();
 }
@@ -51,7 +51,7 @@ function renderUsers(){
   const filtered=userDirectory.filter(user=>[user.email,user.plan].some(value=>String(value||"").toLowerCase().includes(query)));
   $("userCount").textContent=fmt(filtered.length)+" من "+fmt(userDirectory.length)+" حساب";
   const body=$("userRows");body.replaceChildren();
-  if(!filtered.length){body.innerHTML='<tr><td colspan="9" class="owner-empty">لا توجد حسابات مطابقة.</td></tr>';return;}
+  if(!filtered.length){body.innerHTML='<tr><td colspan="4" class="owner-empty">لا توجد حسابات مطابقة.</td></tr>';return;}
   filtered.forEach(user=>{
     const tr=document.createElement("tr");
     const cells=[
