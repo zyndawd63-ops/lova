@@ -82,7 +82,9 @@ test("projects are retained only after an explicit device-save or export choice"
   const saveBlock = workspace.slice(saveStart, saveEnd);
   assert.ok(saveBlock.includes("await saveLocalProject(currentProject)"));
   assert.ok(saveBlock.includes("await exportProjectFile({quiet:true})"));
-  assert.match(saveBlock, /saveLocalProject/);\n  assert.match(saveBlock, /choice===\\"device\\"|choice===\\"both\\"/);\n  assert.match(saveBlock, /choice===\\"export\\"|choice===\\"both\\"/);
+  assert.match(saveBlock, /saveLocalProject/);
+  assert.match(saveBlock, /choice==="device"|choice==="both"/);
+  assert.match(saveBlock, /choice==="export"|choice==="both"/);
 });
 
 test("CAD ribbon commands remain horizontally grouped and do not wrap into vertical stacks", () => {
