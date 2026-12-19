@@ -1,5 +1,5 @@
 import { listSpecializations } from "./catalog-service.mjs";
-import { listLocalProjects, saveLocalProject } from "./local-projects.mjs";
+import { saveLocalProject } from "./local-projects.mjs";
 
 const legacyAliases=new Map([
  ["الهندسة المعمارية","architecture"],["التصميم الداخلي والديكور","interior-design"],["الهندسة المدنية والإنشائية","civil-structural"],
@@ -12,7 +12,6 @@ const legacyAliases=new Map([
  ["الأعمال والتسويق","business-marketing"],["النقل والسيارات","transport-automotive"],["الجغرافيا والتخطيط الحضري","geography-urban-planning"]
 ]);
 
-const FREE_PROJECT_LIMIT=2;
 const select=document.getElementById("projectSpecialty");
 const form=document.getElementById("projectForm");
 const message=document.getElementById("formMessage");
@@ -84,27 +83,15 @@ if(assistantMode){
   });
 }
 
-(async()=>{
-  const countNotice=document.createElement("p");
-  countNotice.className="prototype-note";
-  form.insertBefore(countNotice,form.querySelector(".button"));
-  try{
-    const projects=await listLocalProjects();
-    countNotice.textContent="الخطة المجانية: "+projects.length+" من "+FREE_PROJECT_LIMIT+" مشروعين محفوظين على هذا الجهاز.";
-  }catch(error){
-    countNotice.textContent="مشاريعك تُحفظ على هذا الجهاز ولا تحتاج إلى تسجيل دخول أو تخزين سحابي.";
-  }
-})();
+const countNotice=document.createElement("p");
+countNotice.className="prototype-note";
+countNotice.textContent="مشاريعك تُحفظ محلياً على هذا الجهاز، ويمكنك إنشاء عدد غير محدود وتصديرها متى شئت.";
+form.insertBefore(countNotice,form.querySelector(".button"));
 
 form.addEventListener("submit",async event=>{
   event.preventDefault();
   try{
     if(!await specialtiesReady)throw new Error("تعذر تحميل التخصصات من الخادم. أعد تحميل الصفحة بعد التحقق من الاتصال.");
-    const projects=await listLocalProjects();
-    if(projects.length>=FREE_PROJECT_LIMIT){
-      message.textContent="وصلت إلى حد المشروعين في هذه النسخة المحلية من LOVA.";
-      message.style.color="#b65d36";return;
-    }
     const name=document.getElementById("projectName").value.trim();
     const specialtySlug=select.value;
     const specialty=specialties.find(item=>item.slug===specialtySlug);
