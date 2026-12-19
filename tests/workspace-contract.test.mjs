@@ -41,7 +41,7 @@ test("specialty switching updates tools, modes, units and resources", () => {
 
 test("workspace provides specialty-specific export and explicit user-selected saving", () => {
   const js = read("workspace.js");
-  for (const token of ["async function finishProject(choice)", "saveLocalProject(currentProject)", "async function exportProjectFile", "FORMAT_PROFILES", "extension:\\"dxf\\"", "extension:\\"svg\\"", "extension:\\"png\\"", "buildDxf()", "buildSvg()", "buildPngBlob()", "future.push", "DOMParser"]) {
+  for (const token of ["async function finishProject(choice)", "saveLocalProject(currentProject)", "async function exportProjectFile", "FORMAT_PROFILES", 'extension:"dxf"', 'extension:"svg"', 'extension:"png"', "buildDxf()", "buildSvg()", "buildPngBlob()", "future.push", "DOMParser"]) {
     assert.ok(js.includes(token), "missing local editing capability: " + token);
   }
   assert.doesNotMatch(js, /saveCloudProject|getCloudProject/);
