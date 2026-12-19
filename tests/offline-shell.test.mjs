@@ -34,7 +34,7 @@ test("project creation, editing and library use local device storage while platf
   assert.doesNotMatch(create, /saveLocalProject/);
   assert.match(create, /لا تُحفظ مشاريعك تلقائياً/);
   assert.match(workspace, /saveLocalProject\(currentProject\)/);
-  assert.match(workspace, /finishProject\\(choice\\)/);
+  assert.ok(workspace.includes("finishProject(choice)"));
   assert.doesNotMatch(workspace, /queueLocalSave/);
   assert.match(library, /listLocalProjects\(\)/);
   assert.doesNotMatch(create+workspace+library, /saveCloudProject|listCloudProjects|getCloudProject/);
