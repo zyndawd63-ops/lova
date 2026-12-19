@@ -1,5 +1,4 @@
 import { listSpecializations } from "./catalog-service.mjs";
-import { saveLocalProject } from "./local-projects.mjs";
 
 const legacyAliases=new Map([
  ["الهندسة المعمارية","architecture"],["التصميم الداخلي والديكور","interior-design"],["الهندسة المدنية والإنشائية","civil-structural"],
@@ -103,10 +102,10 @@ form.addEventListener("submit",async event=>{
       description:document.getElementById("projectDescription").value.trim(),
       createdAt:now,updatedAt:now,notes:"",drawing:{version:1,items:[],mode:"مخطط",sheetName:"لوحة المشروع",gridOn:true}
     };
-    await saveLocalProject(project);
+    sessionStorage.setItem("lova.pendingProjectDraft",JSON.stringify(project));
     location.href="./workspace.html?id="+encodeURIComponent(project.id)+"&specialty="+encodeURIComponent(specialtySlug);
   }catch(error){
-    message.textContent=error.message||"تعذّر حفظ المشروع. صدّر أعمالك القديمة أو أفرغ مساحة ثم حاول مجدداً.";
+    message.textContent=error.message||"تعذّر بدء المشروع. تحقق من اتصال الإنترنت وحاول مجدداً.";
     message.style.color="#b65d36";
   }
 });
