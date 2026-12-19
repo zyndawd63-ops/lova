@@ -1,6 +1,5 @@
 import { listSpecializations } from "./catalog-service.mjs";
 import { createLocalBackup, parseLocalBackup } from "./backup-utils.mjs";
-import { listCloudProjects } from "./cloud-projects.mjs";
 import { listLocalProjects, saveLocalProject } from "./local-projects.mjs";
 
 let specialties=[];
@@ -58,7 +57,7 @@ async function renderProjects({refresh=true}={}){
  if(refresh){
   const localProjects=await listLocalProjects();
   let cloudProjects=[];
-  try{cloudProjects=await listCloudProjects()}catch(error){console.info("LOVA cloud library is optional:",error?.message||error)}
+  try{const {listCloudProjects}=await import("./cloud-projects.mjs");cloudProjects=await listCloudProjects()}catch(error){console.info("LOVA cloud library is optional:",error?.message||error)}
   const localIds=new Set(localProjects.map(project=>project.id));
   cachedProjects=[...localProjects,...cloudProjects.filter(project=>!localIds.has(project.id))]
     .sort((a,b)=>Date.parse(b.updatedAt||b.createdAt||0)-Date.parse(a.updatedAt||a.createdAt||0));
