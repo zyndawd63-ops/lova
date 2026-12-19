@@ -49,6 +49,7 @@ function svgEl(tag,attrs={}){const e=document.createElementNS(svgNS,tag);Object.
 function snapshot(){history.push(JSON.stringify(items));if(history.length>60)history.shift();future=[]}
 function markUnsaved(){ $("saveState").textContent="تعديلات غير محفوظة — اختر «إنهاء المشروع» لحفظها"}
 function setDirty(){markUnsaved();$("count").textContent=items.length+" عنصر";$("treeItems").textContent=items.length?items.map((x,i)=>"• "+x.type+" "+(i+1)).join(" / "):"لا توجد عناصر بعد";render()}
+window.addEventListener("lova:project-dirty",markUnsaved);
 function addItem(type){snapshot();const x={type,x:280+(items.length%5)*35,y:170+(items.length%5)*30,w:type==="text"?240:180,h:type==="text"?46:110,text:type==="text"?"نص قابل للتحرير":type,stroke:$("stroke").value,fill:"none",width:+$("lineWidth").value||3};items.push(x);selected=items.length-1;setDirty();showInspector()}
 window.addEventListener("lova:assistant:add-item",event=>{const type=event.detail?.type;if(["شكل","دائرة","خط","نص"].includes(type))addItem(type)});
 function render(){const svg=$("canvas");svg.replaceChildren();if(gridOn){const defs=svgEl("defs"),pattern=svgEl("pattern",{id:"grid",width:24,height:24,patternUnits:"userSpaceOnUse"});pattern.append(svgEl("path",{d:"M 24 0 L 0 0 0 24",fill:"none",stroke:"#dfe0d5","stroke-width":1}));defs.append(pattern);svg.append(defs,svgEl("rect",{width:1200,height:760,fill:"url(#grid)","pointer-events":"none"}))}
