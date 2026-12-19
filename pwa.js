@@ -21,7 +21,7 @@
   window.addEventListener("offline",update);
   update();
   window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;install.hidden=false;});
-  window.addEventListener("appinstalled",()=>{installPrompt=null;install.hidden=true;message.textContent="تم تثبيت تطبيق LOVA على جهازك.";});
+  window.addEventListener("appinstalled",()=>{installPrompt=null;install.hidden=!isIOS;message.textContent="تم تثبيت تطبيق LOVA على جهازك.";});
   install.addEventListener("click",async()=>{
     if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;return;}
     if(isIOS)message.textContent="لتثبيت LOVA على iPhone: اضغط مشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية».";
