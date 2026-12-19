@@ -10,6 +10,7 @@ const projects = await read("projects.html");
 const owner = await read("owner.js");
 const ownerHtml = await read("owner.html");
 const account = await read("account.js");
+const specialtyTools = await read("specialty-tools.js");
 const accountHtml = await read("account.html");
 const api = await read("supabase/functions/lova-api/index.ts");
 
@@ -28,6 +29,12 @@ test("workspace persists only after an explicit user choice and never uses cloud
   assert.doesNotMatch(workspace, /getCloudProject|saveCloudProject|cloud-projects\.mjs/);
 });
 
+test("integrated specialty editors keep edits in memory and never auto-save or cloud-sync projects", () => {
+  assert.doesNotMatch(specialtyTools, /window\\.LOVAStorage\\.saveProject|window\\.LOVACloudSync\\?\\.schedule/);
+  assert.match(specialtyTools, /window\\.LOVA_FLUSH_ACTIVE_EDITOR=saveNow/);
+  assert.match(specialtyTools, /function commitEditorDraft/);
+  assert.match(specialtyTools, /specialtyWorkspaceActive=editorId/);
+});
 test("project library reads explicitly saved local projects and supports export, import, and local delete", () => {
   assert.match(app, /listLocalProjects/);
   assert.match(app, /deleteLocalProject/);
