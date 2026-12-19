@@ -38,7 +38,7 @@ test("specialty switching updates tools, modes, units and resources", () => {
   }
 });
 
-test("workspace provides specialty-specific open-format export, undo/redo and local autosave", () => {
+test("workspace provides specialty-specific export and explicit user-selected saving", () => {
   const js = read("workspace.js");
   for (const token of ["async function save()", "saveLocalProject(currentProject)", "async function exportProjectFile", "FORMAT_PROFILES", "extension:\"dxf\"", "extension:\"svg\"", "extension:\"png\"", "buildDxf()", "buildSvg()", "buildPngBlob()", "future.push", "DOMParser", "queueLocalSave"]) {
     assert.ok(js.includes(token), "missing local editing capability: " + token);
@@ -75,7 +75,7 @@ test("workspace activity center keeps a bounded session activity log", () => {
   assert.match(js, /function renderActivity/);
 });
 
-test("projects retain an editable local recovery copy and export a discipline-appropriate interoperable format", () => {
+test("projects are retained only after an explicit device-save or export choice", () => {
   const workspace = read("workspace.js");
   const saveStart = workspace.indexOf("async function save()");
   const saveEnd = workspace.indexOf("function exportSvg", saveStart);
