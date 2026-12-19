@@ -3,36 +3,51 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 
-test("new projects are created in IndexedDB without requiring a cloud account", async () => {
+test("new projects are created in IndexedDB without cloud accounts or project quotas", async () => {
   const create = await read("create.js");
   const html = await read("create.html");
   const adapter = await read("local-projects.mjs");
   const storage = await read("storage.js");
-  assert.match(create, /listLocalProjects/);
   assert.match(create, /saveLocalProject/);
-  assert.doesNotMatch(create, /saveCloudProject/);
+  assert.match(create, /عدد غير محدود/);
+  assert.doesNotMatch(create, /FREE_PROJECT_LIMIT|max_projects|saveCloudProject/);
   assert.match(html, /storage\.js/);
   assert.match(storage, /indexedDB\.open/);
   assert.match(adapter, /LOVAStorage/);
 });
 
-test("workspace saves locally and only reads cloud projects as a legacy fallback", async () => {
+test("workspace autosaves locally and exports without cloud project reads or writes", async () => {
   const workspace = await read("workspace.js");
   assert.match(workspace, /saveLocalProject\(currentProject\)/);
   assert.match(workspace, /getLocalProject\(projectId\)/);
-  assert.match(workspace, /getCloudProject\(projectId\)/);
-  assert.match(workspace, /نُسخت نسخة من المشروع السحابي إلى هذا الجهاز/);
-  assert.doesNotMatch(workspace, /saveCloudProject/);
+  assert.match(workspace, /queueLocalSave/);
+  assert.doesNotMatch(workspace, /getCloudProject|cloud-projects\.mjs|saveCloudProject/);
 });
 
-test("project library includes local projects and keeps cloud projects as optional legacy entries", async () => {
+test("project library contains only device-local projects and has no cloud filter", async () => {
   const app = await read("app.js");
   const html = await read("projects.html");
   assert.match(app, /listLocalProjects/);
-  assert.match(app, /listCloudProjects/);
-  assert.match(app, /نسخة سحابية قديمة/);
-  assert.match(html, /محلية على الجهاز/);
+  assert.doesNotMatch(app, /listCloudProjects|cloud-projects\.mjs|project\.isCloud/);
+  assert.match(app, /محفوظ على هذا الجهاز/);
+  assert.doesNotMatch(html, /نسخ سحابية|value="cloud"/);
   assert.match(html, /storage\.js/);
+});
+
+test("owner dashboard does not expose storage quotas or project counts", async () => {
+  const owner = await read("owner.html");
+  const script = await read("owner.js");
+  assert.doesNotMatch(owner, /data-view="storage"|التخزين السحابي|حصة التخزين/);
+  assert.match(owner, /لا تحتفظ LOVA بنسخ مشاريع المستخدمين/);
+  assert.doesNotMatch(script, /ownerStorage|storage_used_bytes|cloud_projects|project_count/);
+});
+
+test("account settings do not offer cloud project synchronization", async () => {
+  const html = await read("account.html");
+  const script = await read("account.js");
+  assert.doesNotMatch(html, /syncProjects|مزامنة مشاريعي/);
+  assert.doesNotMatch(script, /syncLocalProjects|syncProjectsBidirectional|ensure_my_storage_account/);
+  assert.match(html, /لا تتم مزامنتها أو رفعها إلى خوادم LOVA/);
 });
 
 test("local-first storage does not silently delete existing legacy browser data", async () => {
