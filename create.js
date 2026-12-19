@@ -84,7 +84,7 @@ if(assistantMode){
 
 const countNotice=document.createElement("p");
 countNotice.className="prototype-note";
-countNotice.textContent="مشاريعك تُحفظ محلياً على هذا الجهاز، ويمكنك إنشاء عدد غير محدود وتصديرها متى شئت.";
+countNotice.textContent="لا تُحفظ مشاريعك تلقائياً. بعد الانتهاء اختر حفظها على هذا الجهاز أو تصديرها أو الجمع بينهما.";
 form.insertBefore(countNotice,form.querySelector(".button"));
 
 form.addEventListener("submit",async event=>{
