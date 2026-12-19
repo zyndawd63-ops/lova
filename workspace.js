@@ -1,4 +1,3 @@
-import { getCloudProject } from "./cloud-projects.mjs";
 import { getLocalProject, saveLocalProject } from "./local-projects.mjs";
 const $=id=>document.getElementById(id);
 const workspacePanelButtons=[...document.querySelectorAll("[data-workspace-panel]")];
@@ -158,6 +157,7 @@ $("exportJson").addEventListener("click",()=>download(new Blob([JSON.stringify({
   if(projectId){
    let found=await getLocalProject(projectId);
    if(!found){
+    const {getCloudProject}=await import("./cloud-projects.mjs");
     found=await getCloudProject(projectId);
     if(found){await saveLocalProject(found);recordActivity("نُسخت نسخة من المشروع السحابي إلى هذا الجهاز؛ بقيت النسخة السحابية دون تغيير.");}
    }
