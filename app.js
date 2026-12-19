@@ -1,6 +1,7 @@
 import { listSpecializations } from "./catalog-service.mjs";
 import { createLocalBackup, parseLocalBackup } from "./backup-utils.mjs";
-import { listCloudProjects, saveCloudProject } from "./cloud-projects.mjs";
+import { listCloudProjects } from "./cloud-projects.mjs";
+import { listLocalProjects, saveLocalProject } from "./local-projects.mjs";
 
 let specialties=[];
 function downloadJson(filename, value) {
@@ -55,24 +56,19 @@ specialtySearch?.addEventListener("input",()=>renderSpecialties());
 async function renderProjects({refresh=true}={}){
  const target=document.getElementById("projectList");if(!target)return;
  if(refresh){
-  try{
-   const cloudProjects=await listCloudProjects();
-   cachedProjects=cloudProjects.sort((a,b)=>Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0));
-  }catch(error){
-   cachedProjects=[];
-   target.replaceChildren();
-   const notice=document.createElement("p");notice.className="projects-empty";
-   notice.textContent="تعذر الاتصال بالسحابة أو لم يتم تسجيل الدخول. اتصل بالإنترنت وسجّل الدخول لعرض مشاريعك.";
-   target.appendChild(notice);
-   return;
-  }
+  const localProjects=await listLocalProjects();
+  let cloudProjects=[];
+  try{cloudProjects=await listCloudProjects()}catch(error){console.info("LOVA cloud library is optional:",error?.message||error)}
+  const localIds=new Set(localProjects.map(project=>project.id));
+  cachedProjects=[...localProjects,...cloudProjects.filter(project=>!localIds.has(project.id))]
+    .sort((a,b)=>Date.parse(b.updatedAt||b.createdAt||0)-Date.parse(a.updatedAt||a.createdAt||0));
  }
  target.replaceChildren();
  const query=normalizeSearch(projectSearch?.value||"");
  const source=projectFilter?.value||"all";
  const projects=cachedProjects.filter(project=>{
   if(source==="cloud"&&!project.isCloud)return false;
-  if(source==="local")return false;
+  if(source==="local"&&project.isCloud)return false;
   const haystack=normalizeSearch([project.name,project.description,project.specialty,project.specialtySlug].join(" "));
   return !query||haystack.includes(query);
  });
@@ -87,15 +83,15 @@ async function renderProjects({refresh=true}={}){
   const card=document.createElement("article");card.className="project-card";
   const top=document.createElement("div");top.className="project-card-top";
   const specialty=document.createElement("span");specialty.textContent=project.specialty||"بدون تخصص";
-  const date=document.createElement("small");date.textContent="محفوظ سحابياً"+(project.updatedAt?" • آخر تعديل: "+new Date(project.updatedAt).toLocaleDateString("ar"):"");
+  const date=document.createElement("small");date.textContent=(project.isCloud?"نسخة سحابية قديمة":"محفوظ على هذا الجهاز")+(project.updatedAt?" • آخر تعديل: "+new Date(project.updatedAt).toLocaleDateString("ar"):"");
   top.append(specialty,date);
   const title=document.createElement("h3");title.textContent=project.name||"مشروع دون اسم";
   const description=document.createElement("p");description.textContent=project.description||"لا يوجد وصف إضافي.";
   const actions=document.createElement("div");actions.className="project-card-actions";
   const open=document.createElement("a");open.className="button button-primary";open.href="./workspace.html?id="+encodeURIComponent(project.id)+"&specialty="+encodeURIComponent(project.specialtySlug||"architecture");open.textContent="فتح مساحة العمل";
   const remove=document.createElement("button");remove.className="button button-outline";remove.type="button";
-  remove.textContent="الحذف السحابي غير متاح حالياً";remove.disabled=true;
-  remove.title="سيُفعّل الحذف بعد إضافة إجراء آمن يحدّث الملف وحصة التخزين وسجل المشروع معاً.";
+  remove.textContent="نسخة محلية";remove.disabled=true;
+  remove.title="حذف المشاريع المحلية سيُتاح بعد التحقق من سلامة إدارة الملفات المرتبطة.";
   const exportButton=document.createElement("button");exportButton.className="button button-outline";exportButton.type="button";exportButton.textContent="تصدير نسخة";exportButton.addEventListener("click",()=>downloadJson(backupFileName(project.name)+"-lova.json",createLocalBackup([project])));
   actions.append(open,exportButton,remove);card.append(top,title,description,actions);target.appendChild(card);
  });
@@ -106,10 +102,10 @@ projectFilter?.addEventListener("change",()=>renderProjects({refresh:false}));
 document.getElementById("exportAllProjects")?.addEventListener("click",async()=>{
  const status=document.getElementById("backupStatus");
  try{
-  const projects=await listCloudProjects();
-  if(!projects.length){if(status)status.textContent="لا توجد مشاريع سحابية لتصديرها بعد.";return}
+  const projects=await listLocalProjects();
+  if(!projects.length){if(status)status.textContent="لا توجد مشاريع محلية لتصديرها بعد.";return}
   downloadJson("lova-full-backup.json",createLocalBackup(projects));
-  if(status)status.textContent="تم تجهيز نسخة احتياطية من "+projects.length+" مشروعاً سحابياً.";
+  if(status)status.textContent="تم تجهيز نسخة احتياطية من "+projects.length+" مشروعاً محلياً.";
  }catch(error){if(status)status.textContent="تعذر تصدير النسخة الاحتياطية: "+error.message}
 });
 const importButton=document.getElementById("importProjectsButton");
@@ -120,7 +116,7 @@ importFile?.addEventListener("change",async()=>{
  if(!file)return;
  try{
   const parsed=parseLocalBackup(await file.text());
-  const existing=await listCloudProjects(),known=new Set(existing.map(project=>project.id));
+  const existing=await listLocalProjects(),known=new Set(existing.map(project=>project.id));
   const candidates=parsed.projects.filter(project=>!known.has(project.id));
   const capacity=Math.max(0,2-existing.length),toImport=candidates.slice(0,capacity);
   if(!toImport.length){
@@ -128,13 +124,13 @@ importFile?.addEventListener("change",async()=>{
    return;
   }
   if(!confirm("سيتم استيراد "+toImport.length+" مشروعاً جديداً. لن تُستبدل المشاريع الموجودة. هل تتابع؟"))return;
-  for(const project of toImport)await saveCloudProject({...project,drawing:project.drawing||{version:1,items:[],mode:"مخطط",sheetName:"لوحة المشروع",gridOn:true}});
+  for(const project of toImport)await saveLocalProject({...project,drawing:project.drawing||{version:1,items:[],mode:"مخطط",sheetName:"لوحة المشروع",gridOn:true}});
 
   await renderProjects();
-  if(status)status.textContent="تم رفع "+toImport.length+" مشروعاً إلى السحابة. تم تجاوز "+(parsed.projects.length-toImport.length)+" مشروعاً مكرراً أو بسبب حد الخطة.";
+  if(status)status.textContent="تم حفظ "+toImport.length+" مشروعاً على هذا الجهاز. تم تجاوز "+(parsed.projects.length-toImport.length)+" مشروعاً مكرراً أو بسبب حد الخطة.";
  }catch(error){if(status)status.textContent="تعذر استيراد النسخة: "+error.message}
  finally{importFile.value=""}
 });
-document.getElementById("ideaButton")?.addEventListener("click",()=>{const value=document.getElementById("ideaInput").value.trim(),feedback=document.getElementById("ideaFeedback");if(!value){feedback.textContent="اكتب وصفاً مختصراً لفكرتك أولاً.";document.getElementById("ideaInput").focus();return}feedback.textContent="أُعدّ الوصف لهذه الجلسة فقط. لإنشاء مشروع محفوظ، افتح إنشاء مشروع وسجّل الدخول ليُحفظ مباشرة في السحابة."});
+document.getElementById("ideaButton")?.addEventListener("click",()=>{const value=document.getElementById("ideaInput").value.trim(),feedback=document.getElementById("ideaFeedback");if(!value){feedback.textContent="اكتب وصفاً مختصراً لفكرتك أولاً.";document.getElementById("ideaInput").focus();return}feedback.textContent="أُعدّ الوصف لهذه الجلسة فقط. افتح إنشاء مشروع لحفظه على هذا الجهاز دون حساب سحابي."});
 document.getElementById("langToggle")?.remove();window.addEventListener("lova:languagechange",renderSpecialties);
-(async()=>{try{await renderProjects();const note=document.querySelector(".projects-footnote");if(note)note.textContent="تُعرض المشاريع من التخزين السحابي المرتبط بحسابك. يلزم اتصال بالإنترنت وتسجيل الدخول."}catch(error){console.error(error);const note=document.querySelector(".projects-footnote");if(note)note.textContent="تعذر تحميل المشاريع من السحابة؛ تحقق من الاتصال وتسجيل الدخول."}})();
+(async()=>{try{await renderProjects();const note=document.querySelector(".projects-footnote");if(note)note.textContent="تُعرض المشاريع المحلية على هذا الجهاز. المشاريع السحابية القديمة تظهر أيضاً عند توفر الاتصال."}catch(error){console.error(error);const note=document.querySelector(".projects-footnote");if(note)note.textContent="تعذر تحميل المشاريع من السحابة؛ تحقق من الاتصال وتسجيل الدخول."}})();
